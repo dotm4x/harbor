@@ -31,3 +31,6 @@ test-results/
 .next/
 .tanstack/
 .assets/
+
+# Agent skills, restored from skills-lock.json
+.agents/skills/

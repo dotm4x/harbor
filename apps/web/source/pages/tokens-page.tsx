@@ -1,0 +1,425 @@
+import {
+  AlertDialog,
+  Badge,
+  Button,
+  Callout,
+  Card,
+  CopyButton,
+  Dialog,
+  Empty,
+  Heading,
+  Inline,
+  Input,
+  Spinner,
+  Stack,
+  Switch,
+  Text,
+  toast,
+} from '@dotm4x/ui'
+import { KeyRound } from '@dotm4x/ui/icons'
+import type { CreatedToken, McpToken, TokenScope } from '@harbor/core'
+import { type ReactElement, useEffect, useState } from 'react'
+
+import { createToken, errorMessage, listTokens, revokeToken } from '../api/client'
+import { formatDate, scopeLabel } from '../helpers/format'
+
+interface CreatedTokenDialogProps {
+  created: CreatedToken | null
+  onClose: () => void
+}
+
+function CreatedTokenDialog({ created, onClose }: CreatedTokenDialogProps) {
+  return (
+    <Dialog
+      open={created !== null}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          onClose()
+        }
+      }}
+    >
+      <Dialog.Content size="medium">
+        <Dialog.Header>
+          <Dialog.Title>Copy your token</Dialog.Title>
+          <Dialog.Description>
+            This token is shown once. Store it where your MCP client can read it.
+          </Dialog.Description>
+        </Dialog.Header>
+        <Stack gap={3}>
+          <Input label="MCP token" value={created?.token ?? ''} readOnly className="harbor-break" />
+          <Callout variant="warning">
+            <Callout.Content>
+              <Callout.Title>It cannot be shown again</Callout.Title>
+              If the token is lost, revoke it and create a new one.
+            </Callout.Content>
+          </Callout>
+        </Stack>
+        <Dialog.Footer>
+          <CopyButton value={created?.token ?? ''} label="Copy token" variant="outline" />
+          <Dialog.Close>Done</Dialog.Close>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog>
+  )
+}
+
+interface CreateTokenDialogProps {
+  onClose: () => void
+  onCreated: (created: CreatedToken) => void
+  open: boolean
+}
+
+function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps) {
+  const [name, setName] = useState('')
+  const [read, setRead] = useState(true)
+  const [send, setSend] = useState(false)
+  const [deleteScope, setDeleteScope] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      setName('')
+      setRead(true)
+      setSend(false)
+      setDeleteScope(false)
+      setError(null)
+    }
+  }, [open])
+
+  async function handleCreate(): Promise<void> {
+    const scopes: TokenScope[] = []
+
+    if (read) {
+      scopes.push('read')
+    }
+
+    if (send) {
+      scopes.push('send')
+    }
+
+    if (deleteScope) {
+      scopes.push('delete')
+    }
+
+    if (name.trim().length === 0) {
+      setError('Enter a token name.')
+      return
+    }
+
+    if (scopes.length === 0) {
+      setError('Select at least one scope.')
+      return
+    }
+
+    setSaving(true)
+    setError(null)
+
+    try {
+      const created = await createToken({ name: name.trim(), scopes })
+      onCreated(created)
+    } catch (caught) {
+      setError(errorMessage(caught))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !saving) {
+          onClose()
+        }
+      }}
+    >
+      <Dialog.Content size="medium">
+        <Dialog.Header>
+          <Dialog.Title>Create MCP token</Dialog.Title>
+          <Dialog.Description>
+            Choose what an agent holding this token may do. Scopes can be revoked at any time.
+          </Dialog.Description>
+        </Dialog.Header>
+        <Stack gap={4}>
+          <Input
+            label="Token name (required)"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+            }}
+            placeholder="Claude Code"
+            autoFocus
+          />
+          <Stack gap={3}>
+            <Switch
+              label="Read mail"
+              description="List accounts and folders, search, and read messages."
+              checked={read}
+              onChange={(event) => {
+                setRead(event.target.checked)
+              }}
+            />
+            <Switch
+              label="Send mail"
+              description="Send new messages and replies from a mailbox."
+              checked={send}
+              onChange={(event) => {
+                setSend(event.target.checked)
+              }}
+            />
+            <Switch
+              label="Delete mail"
+              description="Permanently delete messages from a folder."
+              checked={deleteScope}
+              onChange={(event) => {
+                setDeleteScope(event.target.checked)
+              }}
+            />
+          </Stack>
+          {error === null ? null : (
+            <Callout variant="danger" role="alert">
+              <Callout.Content>
+                <Callout.Title>The token could not be created</Callout.Title>
+                {error}
+              </Callout.Content>
+            </Callout>
+          )}
+        </Stack>
+        <Dialog.Footer>
+          <Dialog.Close disabled={saving}>Cancel</Dialog.Close>
+          <Button
+            disabled={saving}
+            aria-busy={saving}
+            onClick={() => {
+              handleCreate().catch(() => undefined)
+            }}
+          >
+            {saving ? <Spinner size="small" /> : null}
+            Create token
+          </Button>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog>
+  )
+}
+
+function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToken }) {
+  async function handleRevoke(): Promise<void> {
+    try {
+      await revokeToken(token.id)
+      toast.success('Token revoked.')
+      onRevoked()
+    } catch (caught) {
+      toast.danger(errorMessage(caught))
+    }
+  }
+
+  return (
+    <Card>
+      <Stack gap={4}>
+        <Card.Header>
+          <Inline gap={2} justify="between">
+            <Stack gap={1}>
+              <Card.Title>{token.name}</Card.Title>
+              <Text mono size="small" tone="muted">
+                {token.prefix}…
+              </Text>
+            </Stack>
+            <Inline gap={1}>
+              {token.scopes.map((scope) => (
+                <Badge key={scope} variant="secondary">
+                  {scopeLabel(scope)}
+                </Badge>
+              ))}
+            </Inline>
+          </Inline>
+        </Card.Header>
+        <Card.Content>
+          <Text size="small" tone="muted">
+            Created {formatDate(token.createdAt)} · Last used {formatDate(token.lastUsedAt)}
+          </Text>
+        </Card.Content>
+        <Card.Footer>
+          <AlertDialog>
+            <AlertDialog.Trigger>
+              <Button variant="danger" size="small">
+                Revoke
+              </Button>
+            </AlertDialog.Trigger>
+            <AlertDialog.Content>
+              <AlertDialog.Header>
+                <AlertDialog.Title>Revoke {token.name}?</AlertDialog.Title>
+                <AlertDialog.Description>
+                  Any agent using this token loses access to Harbor immediately.
+                </AlertDialog.Description>
+              </AlertDialog.Header>
+              <AlertDialog.Footer>
+                <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                <AlertDialog.Action
+                  variant="danger"
+                  onClick={() => {
+                    handleRevoke().catch(() => undefined)
+                  }}
+                >
+                  Revoke token
+                </AlertDialog.Action>
+              </AlertDialog.Footer>
+            </AlertDialog.Content>
+          </AlertDialog>
+        </Card.Footer>
+      </Stack>
+    </Card>
+  )
+}
+
+export function TokensPage(): ReactElement {
+  const [tokens, setTokens] = useState<McpToken[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [created, setCreated] = useState<CreatedToken | null>(null)
+  const [revision, setRevision] = useState(0)
+  const mcpUrl = `${window.location.origin}/mcp`
+
+  useEffect(() => {
+    let active = true
+
+    listTokens()
+      .then((response) => {
+        if (active) {
+          setTokens(response.tokens)
+          setError(null)
+          setLoading(false)
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(errorMessage(caught))
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [revision])
+
+  function refresh(): void {
+    setRevision((current) => current + 1)
+  }
+
+  let content: ReactElement
+
+  if (loading) {
+    content = <Spinner label="Loading tokens" />
+  } else if (tokens.length === 0) {
+    content = (
+      <Empty variant="outline">
+        <Empty.Header>
+          <Empty.Media variant="icon">
+            <KeyRound aria-hidden="true" />
+          </Empty.Media>
+          <Empty.Title>No tokens yet</Empty.Title>
+          <Empty.Description>
+            Create a token so an agent can read or send mail through Harbor.
+          </Empty.Description>
+        </Empty.Header>
+        <Empty.Content>
+          <Button
+            onClick={() => {
+              setCreateOpen(true)
+            }}
+          >
+            Create token
+          </Button>
+        </Empty.Content>
+      </Empty>
+    )
+  } else {
+    content = (
+      <Stack gap={4}>
+        {tokens.map((token) => (
+          <TokenCard key={token.id} token={token} onRevoked={refresh} />
+        ))}
+      </Stack>
+    )
+  }
+
+  return (
+    <Stack gap={5}>
+      <Stack gap={1}>
+        <Heading level={2}>MCP access</Heading>
+        <Text tone="muted">
+          Connect an MCP client to this Harbor instance. Requests authenticate with a bearer token.
+        </Text>
+      </Stack>
+
+      <Card>
+        <Stack gap={4}>
+          <Card.Header>
+            <Card.Title>Connection</Card.Title>
+            <Card.Description>
+              Use this URL as the Streamable HTTP MCP server and send a token in the Authorization
+              header.
+            </Card.Description>
+          </Card.Header>
+          <Card.Content>
+            <Stack gap={3}>
+              <Inline gap={2}>
+                <Input label="MCP server URL" value={mcpUrl} readOnly className="harbor-break" />
+                <CopyButton value={mcpUrl} label="Copy URL" variant="outline" />
+              </Inline>
+              <Text size="small" mono tone="muted">
+                Authorization: Bearer &lt;token&gt;
+              </Text>
+            </Stack>
+          </Card.Content>
+        </Stack>
+      </Card>
+
+      <Inline gap={4} justify="between">
+        <Heading level={3} size="small">
+          Tokens
+        </Heading>
+        <Button
+          onClick={() => {
+            setCreateOpen(true)
+          }}
+        >
+          Create token
+        </Button>
+      </Inline>
+
+      {error === null ? null : (
+        <Callout variant="danger" role="alert">
+          <Callout.Content>
+            <Callout.Title>Tokens could not be loaded</Callout.Title>
+            {error}
+          </Callout.Content>
+        </Callout>
+      )}
+
+      {content}
+
+      <CreateTokenDialog
+        open={createOpen}
+        onClose={() => {
+          setCreateOpen(false)
+        }}
+        onCreated={(nextCreated) => {
+          setCreateOpen(false)
+          setCreated(nextCreated)
+          toast.success('Token created.')
+          refresh()
+        }}
+      />
+      <CreatedTokenDialog
+        created={created}
+        onClose={() => {
+          setCreated(null)
+        }}
+      />
+    </Stack>
+  )
+}

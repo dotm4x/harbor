@@ -4,3 +4,6 @@ build/
 coverage/
 .pnpm-store/
 pnpm-lock.yaml
+
+# Agent skills
+.agents/

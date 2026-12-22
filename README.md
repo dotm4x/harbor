@@ -31,13 +31,14 @@ The architecture should remain independent of MCP internally, allowing future in
 ## Technology Stack
 
 - TypeScript
-- Bun
+- Cloudflare Workers and Durable Objects (SQLite)
 - MCP SDK
 - ImapFlow
 - Nodemailer
 - MailParser
 - Zod
-- SQLite
+- Hono
+- `@dotm4x/ui` for the dashboard
 
 ## Engineering Principles
 
@@ -57,3 +58,48 @@ Name: Harbor
 Tagline: Every mailbox. One interface.
 
 Description: Open-source email infrastructure for agents.
+
+## Development
+
+Harbor is a single-user tool deployed to your own Cloudflare account. A Worker serves the dashboard and the MCP endpoint. One Durable Object (`HarborDO`) holds the SQLite database with accounts, encrypted credentials, MCP tokens, settings, and the audit log.
+
+```text
+packages/core   domain services, ports, schemas, and security primitives
+packages/mail   ImapFlow and Nodemailer transport adapter
+apps/worker     Hono API, HarborDO, MCP endpoint, and static assets
+apps/web        React dashboard built with @dotm4x/ui
+```
+
+Requirements: Node.js 22 and pnpm 12.18.0.
+
+```sh
+pnpm install
+cp apps/worker/.dev.vars.example apps/worker/.dev.vars
+# edit apps/worker/.dev.vars and set HARBOR_PASSWORD and HARBOR_SECRET
+pnpm --filter @harbor/web build
+pnpm --filter @harbor/worker dev
+```
+
+Open `http://localhost:8787` and sign in with `HARBOR_PASSWORD`. If you change `HARBOR_SECRET`, stored mailbox passwords can no longer be decrypted and must be saved again.
+
+For frontend hot reload, run `pnpm --filter @harbor/web dev` and open `http://localhost:5173`; Vite proxies `/api` and `/mcp` to the Worker on port 8787.
+
+### MCP
+
+Create a token in the dashboard, then configure an MCP client with:
+
+- URL: `https://<your-worker>/mcp` (or `http://localhost:8787/mcp` locally)
+- Header: `Authorization: Bearer <token>`
+
+Tokens carry explicit scopes: `read`, `send`, and `delete`.
+
+### Deploy
+
+```sh
+wrangler secret put HARBOR_PASSWORD --config apps/worker/wrangler.jsonc
+wrangler secret put HARBOR_SECRET --config apps/worker/wrangler.jsonc
+pnpm --filter @harbor/web build
+pnpm --filter @harbor/worker deploy
+```
+
+`main` is protected and requires a pull request with passing checks. Work on `develop`.

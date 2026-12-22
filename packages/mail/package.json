@@ -1,0 +1,22 @@
+{
+  "name": "@harbor/mail",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./source/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@harbor/core": "workspace:*",
+    "imapflow": "2.15.1",
+    "mailparser": "3.15.7",
+    "nodemailer": "10.6.10"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2",
+    "typescript": "6.0.3"
+  }
+}

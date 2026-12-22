@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "design-taste-frontend": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "dotm4x-ui": {
+      "commit": "24c81a032e65791e21e2979c6fced3aa9a3662f0",
+      "computedHash": "2ce684695651a5f8d6b4477df5be1037e2ba5b35dc4c1454cc06cb75d775b01f",
+      "skillPath": "skills/dotm4x-ui/SKILL.md",
+      "source": "dotm4x/ui",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "c65dbb6b6fa75df118629698b53190564d2e7843",
+      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
