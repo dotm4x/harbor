@@ -1,0 +1,33 @@
+node_modules/
+dist/
+build/
+coverage/
+.pnpm-store/
+.turbo/
+*.tsbuildinfo
+storybook-static/
+playwright-report/
+test-results/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Local tools and editors
+.DS_Store
+*.log
+*.swp
+.fuse_hidden*
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.wrangler/
+.astro/
+.next/
+.tanstack/
+.assets/

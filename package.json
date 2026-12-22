@@ -1,0 +1,47 @@
+{
+  "name": "harbor",
+  "description": "Agent-first Mail infrastructure, unified Context, and open Protocols.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "lint:files": "oxlint --type-aware",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:files": "prettier --write",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "prepare": "husky",
+    "commitlint": "commitlint --edit"
+  },
+  "lint-staged": {
+    "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}": [
+      "prettier --write",
+      "oxlint --fix --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,jsonc,md,yml,yaml,css}": "prettier --write"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@stylistic/eslint-plugin": "6.1.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-perfectionist": "5.14.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "oxlint": "1.99.0",
+    "oxlint-plugin-eslint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3"
+  }
+}
