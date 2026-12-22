@@ -10,6 +10,7 @@ import type { MailTransport } from './interfaces/mail-transport'
 import type {
   FolderInfo,
   GetMessageQuery,
+  MailboxCount,
   MailCredentials,
   MessageDetail,
   MessageSummary,
@@ -47,6 +48,13 @@ export class MailService {
     this._settings = dependencies.settings
     this._transport = dependencies.transport
     this._vault = dependencies.vault
+  }
+
+  public async countMessages(accountId?: string, folder?: string): Promise<MailboxCount> {
+    const resolved = await this._resolve(accountId)
+    return this._transport.countMessages(resolved.credentials, {
+      ...(folder === undefined ? {} : { folder }),
+    })
   }
 
   public async listFolders(accountId?: string): Promise<FolderInfo[]> {

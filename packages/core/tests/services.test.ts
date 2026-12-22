@@ -130,6 +130,10 @@ class MemorySettingsRepository implements SettingsRepository {
 class FakeMailTransport implements MailTransport {
   public sent: { credentials: MailCredentials; to: string[] }[] = []
 
+  public countMessages(): Promise<{ folder: string; messages: number; unseen: number }> {
+    return Promise.resolve({ folder: 'INBOX', messages: 3, unseen: 1 })
+  }
+
   public deleteMessage(): Promise<void> {
     return Promise.resolve()
   }

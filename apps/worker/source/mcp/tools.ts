@@ -1,4 +1,5 @@
 import {
+  countMessagesInputSchema,
   deleteMessageInputSchema,
   getMessageInputSchema,
   HarborError,
@@ -63,6 +64,21 @@ export function registerTools(server: McpServer, services: HarborServices, token
             label: account.label,
           })),
           defaultAccountId: settings.defaultAccountId,
+        }
+      }),
+  )
+
+  server.registerTool(
+    'count_messages',
+    {
+      description: 'Count messages and unseen messages in a folder (defaults to INBOX).',
+      inputSchema: countMessagesInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'read')
+        return {
+          count: await services.mail.countMessages(args.accountId, args.folder),
         }
       }),
   )

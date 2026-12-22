@@ -23,6 +23,12 @@ export interface ConnectionTestResult {
   smtp: ServiceCheck
 }
 
+export interface MailboxCount {
+  folder: string
+  messages: number
+  unseen: number
+}
+
 export interface FolderInfo {
   name: string
   path: string

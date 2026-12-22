@@ -3,6 +3,7 @@ import type {
   FolderInfo,
   GetMessageQuery,
   ListMessagesQuery,
+  MailboxCount,
   MailCredentials,
   MessageDetail,
   MessageSummary,
@@ -12,6 +13,7 @@ import type {
 } from '../types'
 
 export interface MailTransport {
+  countMessages(config: MailCredentials, query: { folder?: string }): Promise<MailboxCount>
   deleteMessage(config: MailCredentials, query: GetMessageQuery): Promise<void>
   getMessage(config: MailCredentials, query: GetMessageQuery): Promise<MessageDetail>
   listFolders(config: MailCredentials): Promise<FolderInfo[]>

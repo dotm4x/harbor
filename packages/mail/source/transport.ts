@@ -3,6 +3,7 @@ import type {
   FolderInfo,
   GetMessageQuery,
   ListMessagesQuery,
+  MailboxCount,
   MailCredentials,
   MailTransport,
   MessageDetail,
@@ -33,6 +34,27 @@ export class ImapMailTransport implements MailTransport {
 
   public constructor(options: ImapMailTransportOptions = {}) {
     this._imapTransport = options.imapTransport
+  }
+
+  public async countMessages(
+    config: MailCredentials,
+    query: { folder?: string },
+  ): Promise<MailboxCount> {
+    const folder = query.folder ?? defaultFolder
+
+    return this._withImap(config, async (client) => {
+      const status = await client.status(folder, { messages: true, unseen: true })
+
+      if (status === false) {
+        throw new HarborError('upstream', `Could not read the status of ${folder}.`)
+      }
+
+      return {
+        folder,
+        messages: status.messages ?? 0,
+        unseen: status.unseen ?? 0,
+      }
+    })
   }
 
   public async deleteMessage(config: MailCredentials, query: GetMessageQuery): Promise<void> {

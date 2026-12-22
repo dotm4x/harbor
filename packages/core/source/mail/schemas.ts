@@ -4,6 +4,11 @@ export const detectMailInputSchema = z.object({
   email: z.email().max(320),
 })
 
+export const countMessagesInputSchema = z.object({
+  accountId: z.string().min(1).optional(),
+  folder: z.string().min(1).max(255).optional(),
+})
+
 export const listMessagesInputSchema = z.object({
   accountId: z.string().min(1).optional(),
   folder: z.string().min(1).max(255).optional(),
@@ -41,6 +46,7 @@ export const sendMessageInputSchema = z.object({
   to: z.array(z.string().trim().min(3).max(320)).min(1).max(50),
 })
 
+export type CountMessagesToolInput = z.infer<typeof countMessagesInputSchema>
 export type DeleteMessageToolInput = z.infer<typeof deleteMessageInputSchema>
 export type DetectMailInput = z.infer<typeof detectMailInputSchema>
 export type GetMessageToolInput = z.infer<typeof getMessageInputSchema>
