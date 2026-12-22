@@ -1,6 +1,6 @@
 {
   "name": "harbor",
-  "description": "Agent-first Mail infrastructure, unified Context, and open Protocols.",
+  "description": "Open-source email infrastructure for agents.",
   "license": "MIT",
   "private": true,
   "type": "module",
