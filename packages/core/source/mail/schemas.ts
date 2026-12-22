@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+export const detectMailInputSchema = z.object({
+  email: z.email().max(320),
+})
+
 export const listMessagesInputSchema = z.object({
   accountId: z.string().min(1).optional(),
   folder: z.string().min(1).max(255).optional(),
@@ -38,6 +42,7 @@ export const sendMessageInputSchema = z.object({
 })
 
 export type DeleteMessageToolInput = z.infer<typeof deleteMessageInputSchema>
+export type DetectMailInput = z.infer<typeof detectMailInputSchema>
 export type GetMessageToolInput = z.infer<typeof getMessageInputSchema>
 export type ListMessagesToolInput = z.infer<typeof listMessagesInputSchema>
 export type SearchMessagesToolInput = z.infer<typeof searchMessagesInputSchema>

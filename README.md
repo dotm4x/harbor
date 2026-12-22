@@ -80,6 +80,8 @@ pnpm --filter @harbor/web build
 pnpm --filter @harbor/worker dev
 ```
 
+Mail server settings are auto-detected from the email address: Thunderbird's ISPDB, the provider behind the domain's MX records, domain autoconfig files, DNS SRV records, and `imap.` / `smtp.` host names as a last resort. The settings can still be edited manually.
+
 Open `http://localhost:8787` and sign in with `HARBOR_PASSWORD`. If you change `HARBOR_SECRET`, stored mailbox passwords can no longer be decrypted and must be saved again.
 
 For frontend hot reload, run `pnpm --filter @harbor/web dev` and open `http://localhost:5173`; Vite proxies `/api` and `/mcp` to the Worker on port 8787.

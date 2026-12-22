@@ -1,6 +1,8 @@
 import {
   createAccountInputSchema,
   createTokenInputSchema,
+  detectMailConfig,
+  detectMailInputSchema,
   HarborError,
   testConnectionInputSchema,
   updateAccountInputSchema,
@@ -111,6 +113,14 @@ export function createApiApp(runtime: ApiRuntime): Hono {
   app.post('/api/auth/logout', (c) => {
     c.header('Set-Cookie', clearSessionCookie(new URL(c.req.url)))
     return c.json({ ok: true })
+  })
+
+  app.post('/api/mail/detect', async (c) => {
+    const services = await runtime.getServices()
+    await requireSession(c.req.raw, services)
+    const input = await readJson(c.req.raw, detectMailInputSchema)
+    const config = await detectMailConfig(input.email)
+    return c.json({ config })
   })
 
   app.get('/api/accounts', async (c) => {

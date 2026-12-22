@@ -5,6 +5,7 @@ import type {
   CreateAccountInput,
   CreatedToken,
   CreateTokenInput,
+  DetectedMailConfig,
   McpToken,
   TestConnectionInput,
   UpdateAccountInput,
@@ -106,6 +107,13 @@ export function logout(): Promise<{ ok: boolean }> {
 
 export function listAccounts(): Promise<AccountsResponse> {
   return request<AccountsResponse>('/api/accounts')
+}
+
+export function detectMailSettings(email: string): Promise<{ config: DetectedMailConfig | null }> {
+  return request<{ config: DetectedMailConfig | null }>('/api/mail/detect', {
+    body: JSON.stringify({ email }),
+    method: 'POST',
+  })
 }
 
 export function createAccount(input: CreateAccountInput): Promise<{ account: AccountView }> {
