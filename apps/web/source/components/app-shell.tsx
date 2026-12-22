@@ -1,4 +1,5 @@
 import { Button, Container, Heading, Inline, Stack, Text } from '@dotm4x/ui'
+import { LogOut } from '@dotm4x/ui/icons'
 import type { ReactElement, ReactNode } from 'react'
 
 export interface AppShellProps {
@@ -21,6 +22,7 @@ export function AppShell({ children, onLogout }: AppShellProps): ReactElement {
               </Text>
             </Stack>
             <Button variant="ghost" size="small" onClick={onLogout}>
+              <LogOut aria-hidden="true" />
               Sign out
             </Button>
           </Inline>
