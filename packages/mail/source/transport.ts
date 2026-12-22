@@ -12,11 +12,12 @@ import type {
   SendResult,
   ServiceCheck,
 } from '@harbor/core'
-import { HarborError, toErrorMessage } from '@harbor/core'
+import { HarborError } from '@harbor/core'
 import type { ImapFlow, ImapTransport } from 'imapflow'
 import { simpleParser } from 'mailparser'
 
 import { formatAddresses } from './helpers/addresses'
+import { describeMailError } from './helpers/errors'
 import { summarizeMessage } from './helpers/messages'
 import { createImapFlow, type ImapClientOptions } from './imap/client'
 import { createSmtpTransporter } from './smtp/transport'
@@ -220,7 +221,7 @@ export class ImapMailTransport implements MailTransport {
       await action()
       return { error: null, ok: true }
     } catch (error) {
-      return { error: toErrorMessage(error), ok: false }
+      return { error: describeMailError(error), ok: false }
     }
   }
 

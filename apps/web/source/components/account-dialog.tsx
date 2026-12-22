@@ -132,6 +132,10 @@ function ServerSummary({ server }: ServerSummaryProps): ReactElement {
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+function isAuthError(message: string): boolean {
+  return /auth|credential|invalid login|535\b|5\.7\.8|AUTHENTICATIONFAILED/i.test(message)
+}
+
 export function AccountDialog({
   account,
   hasDefault,
@@ -323,6 +327,11 @@ export function AccountDialog({
   }
 
   const busy = saving || testing
+  const authFailure =
+    testResult !== null &&
+    [testResult.imap, testResult.smtp].some(
+      (check) => !check.ok && check.error !== null && isAuthError(check.error),
+    )
   const emailValid = emailPattern.test(form.email.trim())
   const showManualFields = manual || (detectionAttempted && detected === null)
   const showDetected = !manual && detected !== null && !detecting
@@ -567,6 +576,14 @@ export function AccountDialog({
                 <Stack gap={1}>
                   <Text>{describeService('IMAP', testResult.imap)}</Text>
                   <Text>{describeService('SMTP', testResult.smtp)}</Text>
+                  {authFailure ? (
+                    <Text size="small">
+                      Check that IMAP and SMTP access are enabled in the provider, that the password
+                      is an app password when two-factor authentication is on, and that the server
+                      names match the account. Zoho accounts on a custom domain usually need
+                      imappro.zoho.com and smtppro.zoho.com.
+                    </Text>
+                  ) : null}
                 </Stack>
               </Callout.Content>
             </Callout>

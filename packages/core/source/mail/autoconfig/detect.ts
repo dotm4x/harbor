@@ -1,5 +1,5 @@
 import { hostResolves, resolveMx, resolveSrv } from './dns'
-import { harborConfigAliases } from './helpers'
+import { applyDomainOverrides, harborConfigAliases } from './helpers'
 import type { DetectedMailConfig, DetectedServer, FetchLike } from './types'
 import { parseThunderbirdConfig } from './xml'
 
@@ -93,7 +93,7 @@ export async function detectMailConfig(
   const direct = await tryIspdb(domain, normalizedEmail, fetchImpl, timeoutMs)
 
   if (direct !== null) {
-    return { ...direct, source: 'ispdb' }
+    return { ...applyDomainOverrides(domain, direct), source: 'ispdb' }
   }
 
   const mxHosts = await resolveMx(domain, fetchImpl, timeoutMs)
@@ -109,7 +109,7 @@ export async function detectMailConfig(
       const fromProvider = await tryIspdb(candidate, normalizedEmail, fetchImpl, timeoutMs)
 
       if (fromProvider !== null) {
-        return { ...fromProvider, source: 'mx-ispdb' }
+        return { ...applyDomainOverrides(domain, fromProvider), source: 'mx-ispdb' }
       }
     }
   }

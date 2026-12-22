@@ -88,8 +88,8 @@ describe('mail autoconfig', () => {
     const config = await detectMailConfig('max@dotm4x.com', { fetchImpl })
 
     expect(config?.source).toBe('mx-ispdb')
-    expect(config?.imap.host).toBe('imap.zoho.com')
-    expect(config?.smtp.host).toBe('smtp.zoho.com')
+    expect(config?.imap.host).toBe('imappro.zoho.com')
+    expect(config?.smtp.host).toBe('smtppro.zoho.com')
     expect(config?.imap.username).toBe('max@dotm4x.com')
   })
 
