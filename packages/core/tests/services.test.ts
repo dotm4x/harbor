@@ -134,6 +134,14 @@ class FakeMailTransport implements MailTransport {
     return Promise.resolve({ folder: 'INBOX', messages: 3, unseen: 1 })
   }
 
+  public createDraft(): Promise<{ folder: string; messageId: string; uid: number | null }> {
+    return Promise.resolve({ folder: 'Drafts', messageId: 'draft@harbor', uid: null })
+  }
+
+  public createFolder(_config: MailCredentials, path: string): Promise<FolderInfo> {
+    return Promise.resolve({ name: path, path, specialUse: null })
+  }
+
   public deleteMessage(): Promise<void> {
     return Promise.resolve()
   }
@@ -148,6 +156,22 @@ class FakeMailTransport implements MailTransport {
 
   public listMessages(): Promise<MessageSummary[]> {
     return Promise.resolve([])
+  }
+
+  public markMessage(): Promise<void> {
+    return Promise.resolve()
+  }
+
+  public moveMessage(): Promise<void> {
+    return Promise.resolve()
+  }
+
+  public renameFolder(
+    _config: MailCredentials,
+    _path: string,
+    newPath: string,
+  ): Promise<FolderInfo> {
+    return Promise.resolve({ name: newPath, path: newPath, specialUse: null })
   }
 
   public searchMessages(): Promise<MessageSummary[]> {

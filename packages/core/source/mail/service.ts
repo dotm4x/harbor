@@ -8,11 +8,14 @@ import { HarborError } from '../shared/errors'
 
 import type { MailTransport } from './interfaces/mail-transport'
 import type {
+  DraftMessageInput,
+  DraftResult,
   FolderInfo,
   GetMessageQuery,
   MailboxCount,
   MailCredentials,
   MessageDetail,
+  MessageFlagUpdate,
   MessageSummary,
   SendMessageInput,
   SendResult,
@@ -118,6 +121,104 @@ export class MailService {
     return result
   }
 
+  public async createDraft(
+    accountId: string | undefined,
+    input: DraftMessageInput,
+    actor = 'mcp',
+  ): Promise<DraftResult> {
+    const resolved = await this._resolve(accountId)
+    const hasText = input.text !== undefined && input.text.length > 0
+    const hasHtml = input.html !== undefined && input.html.length > 0
+
+    if (!hasText && !hasHtml) {
+      throw new HarborError('validation', 'Provide text or html content.')
+    }
+
+    const result = await this._transport.createDraft(resolved.credentials, input)
+    await this._audit.record({
+      accountId: resolved.account.id,
+      action: 'mail.draft_created',
+      actor,
+      detail: `uid=${result.uid === null ? 'unknown' : String(result.uid)} folder=${result.folder}`,
+      summary: `Saved draft "${input.subject}"`,
+    })
+    return result
+  }
+
+  public async markMessage(
+    accountId: string | undefined,
+    query: GetMessageQuery,
+    update: MessageFlagUpdate,
+    actor = 'mcp',
+  ): Promise<void> {
+    if (update.seen === undefined && update.flagged === undefined) {
+      throw new HarborError('validation', 'Provide seen or flagged.')
+    }
+
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
+    const folder = query.folder ?? settings.defaultFolder
+    await this._transport.markMessage(resolved.credentials, { folder, uid: query.uid }, update)
+    await this._audit.record({
+      accountId: resolved.account.id,
+      action: 'mail.marked',
+      actor,
+      detail: `uid=${String(query.uid)} folder=${folder} seen=${String(update.seen ?? 'unchanged')} flagged=${String(update.flagged ?? 'unchanged')}`,
+      summary: 'Updated message flags',
+    })
+  }
+
+  public async moveMessage(
+    accountId: string | undefined,
+    query: GetMessageQuery,
+    destination: string,
+    actor = 'mcp',
+  ): Promise<void> {
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
+    const folder = query.folder ?? settings.defaultFolder
+    await this._transport.moveMessage(resolved.credentials, { folder, uid: query.uid }, destination)
+    await this._audit.record({
+      accountId: resolved.account.id,
+      action: 'mail.moved',
+      actor,
+      detail: `uid=${String(query.uid)} folder=${folder} destination=${destination}`,
+      summary: `Moved a message to ${destination}`,
+    })
+  }
+
+  public async createFolder(
+    accountId: string | undefined,
+    path: string,
+    actor = 'mcp',
+  ): Promise<FolderInfo> {
+    const resolved = await this._resolve(accountId)
+    const folder = await this._transport.createFolder(resolved.credentials, path)
+    await this._audit.record({
+      accountId: resolved.account.id,
+      action: 'folder.created',
+      actor,
+      summary: `Created folder ${folder.path}`,
+    })
+    return folder
+  }
+
+  public async renameFolder(
+    accountId: string | undefined,
+    path: string,
+    newPath: string,
+    actor = 'mcp',
+  ): Promise<FolderInfo> {
+    const resolved = await this._resolve(accountId)
+    const folder = await this._transport.renameFolder(resolved.credentials, path, newPath)
+    await this._audit.record({
+      accountId: resolved.account.id,
+      action: 'folder.renamed',
+      actor,
+      detail: `${path} -> ${folder.path}`,
+      summary: `Renamed folder ${path} to ${folder.path}`,
+    })
+    return folder
+  }
+
   public async deleteMessage(
     accountId: string | undefined,
     query: GetMessageQuery,
@@ -131,7 +232,7 @@ export class MailService {
       action: 'mail.deleted',
       actor,
       detail: `uid=${String(query.uid)} folder=${folder}`,
-      summary: 'Deleted a message',
+      summary: 'Permanently deleted a message',
     })
   }
 

@@ -1,5 +1,7 @@
 import type {
   ConnectionTestResult,
+  DraftMessageInput,
+  DraftResult,
   FolderInfo,
   GetMessageQuery,
   ListMessagesQuery,
@@ -7,6 +9,7 @@ import type {
   MailCredentials,
   MailTransport,
   MessageDetail,
+  MessageFlagUpdate,
   MessageSummary,
   SearchMessagesQuery,
   SendMessageInput,
@@ -18,6 +21,7 @@ import type { ImapFlow, ImapTransport } from 'imapflow'
 import { simpleParser } from 'mailparser'
 
 import { formatAddresses } from './helpers/addresses'
+import { composeAttachments, composeDraftMessage, formatSender } from './helpers/compose'
 import { describeMailError } from './helpers/errors'
 import { summarizeMessage } from './helpers/messages'
 import { createImapFlow, type ImapClientOptions } from './imap/client'
@@ -53,6 +57,48 @@ export class ImapMailTransport implements MailTransport {
         folder,
         messages: status.messages ?? 0,
         unseen: status.unseen ?? 0,
+      }
+    })
+  }
+
+  public async createDraft(
+    config: MailCredentials,
+    input: DraftMessageInput,
+  ): Promise<DraftResult> {
+    const { messageId, raw } = await composeDraftMessage(config, input)
+
+    return this._withImap(config, async (client) => {
+      const mailboxes = await client.list()
+      const drafts =
+        mailboxes.find((mailbox) => mailbox.specialUse === '\\Drafts') ??
+        mailboxes.find(
+          (mailbox) =>
+            mailbox.name.toLowerCase() === 'drafts' || mailbox.path.toLowerCase() === 'drafts',
+        )
+      const folder = drafts?.path ?? 'Drafts'
+      const appended = await client.append(folder, raw, ['\\Draft'])
+
+      if (appended === false) {
+        throw new HarborError('upstream', `Could not save the draft in ${folder}.`)
+      }
+
+      return {
+        folder: appended.destination.length > 0 ? appended.destination : folder,
+        messageId,
+        uid: appended.uid ?? null,
+      }
+    })
+  }
+
+  public async createFolder(config: MailCredentials, path: string): Promise<FolderInfo> {
+    return this._withImap(config, async (client) => {
+      const response = await client.mailboxCreate(path)
+      const segments = response.path.split('/')
+
+      return {
+        name: segments[segments.length - 1] ?? response.path,
+        path: response.path,
+        specialUse: null,
       }
     })
   }
@@ -145,6 +191,79 @@ export class ImapMailTransport implements MailTransport {
     })
   }
 
+  public async markMessage(
+    config: MailCredentials,
+    query: GetMessageQuery,
+    update: MessageFlagUpdate,
+  ): Promise<void> {
+    await this._withImap(config, async (client) => {
+      const lock = await client.getMailboxLock(query.folder ?? defaultFolder)
+
+      try {
+        const range = String(query.uid)
+
+        if (update.seen !== undefined) {
+          const changed = update.seen
+            ? await client.messageFlagsAdd(range, ['\\Seen'], { uid: true })
+            : await client.messageFlagsRemove(range, ['\\Seen'], { uid: true })
+
+          if (!changed) {
+            throw new HarborError('upstream', 'Could not update the message flags.')
+          }
+        }
+
+        if (update.flagged !== undefined) {
+          const changed = update.flagged
+            ? await client.messageFlagsAdd(range, ['\\Flagged'], { uid: true })
+            : await client.messageFlagsRemove(range, ['\\Flagged'], { uid: true })
+
+          if (!changed) {
+            throw new HarborError('upstream', 'Could not update the message flags.')
+          }
+        }
+      } finally {
+        lock.release()
+      }
+    })
+  }
+
+  public async moveMessage(
+    config: MailCredentials,
+    query: GetMessageQuery,
+    destination: string,
+  ): Promise<void> {
+    await this._withImap(config, async (client) => {
+      const lock = await client.getMailboxLock(query.folder ?? defaultFolder)
+
+      try {
+        const moved = await client.messageMove(String(query.uid), destination, { uid: true })
+
+        if (moved === false) {
+          throw new HarborError('upstream', `Could not move the message to ${destination}.`)
+        }
+      } finally {
+        lock.release()
+      }
+    })
+  }
+
+  public async renameFolder(
+    config: MailCredentials,
+    path: string,
+    newPath: string,
+  ): Promise<FolderInfo> {
+    return this._withImap(config, async (client) => {
+      const response = await client.mailboxRename(path, newPath)
+      const segments = response.newPath.split('/')
+
+      return {
+        name: segments[segments.length - 1] ?? response.newPath,
+        path: response.newPath,
+        specialUse: null,
+      }
+    })
+  }
+
   public async searchMessages(
     config: MailCredentials,
     query: SearchMessagesQuery,
@@ -182,10 +301,7 @@ export class ImapMailTransport implements MailTransport {
 
   public async sendMessage(config: MailCredentials, input: SendMessageInput): Promise<SendResult> {
     const transporter = createSmtpTransporter(config)
-    const from =
-      config.fromName.length > 0
-        ? `"${config.fromName.replaceAll('"', '')}" <${config.email}>`
-        : config.email
+    const from = formatSender(config)
 
     try {
       const info = await transporter.sendMail({
@@ -200,16 +316,7 @@ export class ImapMailTransport implements MailTransport {
         ...(input.references === undefined ? {} : { references: input.references }),
         ...(input.attachments === undefined
           ? {}
-          : {
-              attachments: input.attachments.map((attachment) => ({
-                content: attachment.content,
-                encoding: 'base64' as const,
-                filename: attachment.filename,
-                ...(attachment.contentType === undefined
-                  ? {}
-                  : { contentType: attachment.contentType }),
-              })),
-            }),
+          : { attachments: composeAttachments(input.attachments) }),
       })
       return {
         accepted: normalizeRecipients(info.accepted ?? []),

@@ -93,7 +93,7 @@ Create an API key in the dashboard, then configure an MCP client with:
 - URL: `https://<your-worker>/mcp` (or `http://localhost:8787/mcp` locally)
 - Header: `Authorization: Bearer <api-key>`
 
-API keys carry explicit scopes: `read`, `send`, and `delete`.
+API keys carry explicit scopes: `read`, `send`, `draft`, `organize`, and `delete`.
 
 ### Deploy
 

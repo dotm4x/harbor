@@ -1,4 +1,10 @@
-import type { McpToken, StoredToken, TokenRepository, TokenScope } from '@harbor/core'
+import {
+  type McpToken,
+  type StoredToken,
+  TOKEN_SCOPES,
+  type TokenRepository,
+  type TokenScope,
+} from '@harbor/core'
 
 interface TokenRow {
   created_at: string
@@ -18,7 +24,8 @@ function parseScopes(value: string): TokenScope[] {
   }
 
   return parsed.filter(
-    (scope): scope is TokenScope => scope === 'read' || scope === 'send' || scope === 'delete',
+    (scope): scope is TokenScope =>
+      typeof scope === 'string' && (TOKEN_SCOPES as readonly string[]).includes(scope),
   )
 }
 

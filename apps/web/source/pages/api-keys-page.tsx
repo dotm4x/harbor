@@ -93,9 +93,29 @@ const scopeGroups: ScopeGroup[] = [
         description: 'Send new messages and replies from a mailbox.',
       },
       {
+        value: 'draft',
+        label: 'Draft mail',
+        description: 'Save drafts in the Drafts folder without sending them.',
+      },
+    ],
+  },
+  {
+    title: 'Mailbox',
+    options: [
+      {
+        value: 'organize',
+        label: 'Organize mail',
+        description: 'Mark messages read or flagged, move messages, and create or rename folders.',
+      },
+    ],
+  },
+  {
+    title: 'Destructive',
+    options: [
+      {
         value: 'delete',
-        label: 'Delete mail',
-        description: 'Permanently delete messages from a folder.',
+        label: 'Permanently delete mail',
+        description: 'Permanently delete messages, bypassing Trash. This cannot be undone.',
       },
     ],
   },
@@ -193,7 +213,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
               aria-label="Permissions"
               scrollbar="auto"
               edgeEffect="fade"
-              style={{ maxHeight: '15rem' }}
+              style={{ maxHeight: '18rem' }}
             >
               <Stack gap={4}>
                 {scopeGroups.map((group) => (
@@ -214,6 +234,14 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
                 ))}
               </Stack>
             </ScrollArea>
+            {scopes.includes('delete') ? (
+              <Callout variant="warning" role="alert">
+                <Callout.Content>
+                  <Callout.Title>Permanent deletion</Callout.Title>
+                  Messages deleted with this key bypass Trash and cannot be recovered.
+                </Callout.Content>
+              </Callout>
+            ) : null}
           </Stack>
           {error === null ? null : (
             <Callout variant="danger" role="alert">

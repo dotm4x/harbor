@@ -63,7 +63,7 @@ export interface MessageDetail extends MessageSummary {
 export interface AttachmentInput {
   content: string
   filename: string
-  contentType?: string
+  contentType?: string | undefined
 }
 
 export interface SendMessageInput {
@@ -76,6 +76,29 @@ export interface SendMessageInput {
   inReplyTo?: string
   references?: string
   text?: string
+}
+
+export interface DraftMessageInput {
+  subject: string
+  attachments?: AttachmentInput[]
+  bcc?: string[]
+  cc?: string[]
+  html?: string
+  inReplyTo?: string
+  references?: string
+  text?: string
+  to?: string[]
+}
+
+export interface DraftResult {
+  folder: string
+  messageId: string
+  uid: number | null
+}
+
+export interface MessageFlagUpdate {
+  flagged?: boolean
+  seen?: boolean
 }
 
 export interface SendResult {

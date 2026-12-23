@@ -21,6 +21,10 @@ export function scopeLabel(scope: string): string {
       return 'Read'
     case 'send':
       return 'Send'
+    case 'draft':
+      return 'Draft'
+    case 'organize':
+      return 'Organize'
     case 'delete':
       return 'Delete'
     default:

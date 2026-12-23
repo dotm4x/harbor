@@ -1,10 +1,16 @@
 import {
+  type AttachmentInput,
   countMessagesInputSchema,
+  createDraftInputSchema,
+  createFolderInputSchema,
   deleteMessageInputSchema,
   getMessageInputSchema,
   HarborError,
   listMessagesInputSchema,
+  markMessageInputSchema,
   type McpToken,
+  moveMessageInputSchema,
+  renameFolderInputSchema,
   searchMessagesInputSchema,
   sendMessageInputSchema,
   toErrorMessage,
@@ -34,6 +40,14 @@ function requireScope(token: McpToken, scope: TokenScope): void {
   if (!token.scopes.includes(scope)) {
     throw new HarborError('auth', `This token is missing the "${scope}" scope.`)
   }
+}
+
+function mapAttachments(attachments: AttachmentInput[]): AttachmentInput[] {
+  return attachments.map((attachment) => ({
+    content: attachment.content,
+    filename: attachment.filename,
+    ...(attachment.contentType === undefined ? {} : { contentType: attachment.contentType }),
+  }))
 }
 
 const emptyInputSchema = z.object({})
@@ -175,15 +189,7 @@ export function registerTools(server: McpServer, services: HarborServices, token
               ...(args.references === undefined ? {} : { references: args.references }),
               ...(args.attachments === undefined
                 ? {}
-                : {
-                    attachments: args.attachments.map((attachment) => ({
-                      content: attachment.content,
-                      filename: attachment.filename,
-                      ...(attachment.contentType === undefined
-                        ? {}
-                        : { contentType: attachment.contentType }),
-                    })),
-                  }),
+                : { attachments: mapAttachments(args.attachments) }),
             },
             actor,
           ),
@@ -192,9 +198,118 @@ export function registerTools(server: McpServer, services: HarborServices, token
   )
 
   server.registerTool(
+    'create_draft',
+    {
+      description: 'Save a draft message in the Drafts folder without sending it.',
+      inputSchema: createDraftInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'draft')
+        return {
+          draft: await services.mail.createDraft(
+            args.accountId,
+            {
+              subject: args.subject,
+              ...(args.to === undefined ? {} : { to: args.to }),
+              ...(args.cc === undefined ? {} : { cc: args.cc }),
+              ...(args.bcc === undefined ? {} : { bcc: args.bcc }),
+              ...(args.text === undefined ? {} : { text: args.text }),
+              ...(args.html === undefined ? {} : { html: args.html }),
+              ...(args.inReplyTo === undefined ? {} : { inReplyTo: args.inReplyTo }),
+              ...(args.references === undefined ? {} : { references: args.references }),
+              ...(args.attachments === undefined
+                ? {}
+                : { attachments: mapAttachments(args.attachments) }),
+            },
+            actor,
+          ),
+        }
+      }),
+  )
+
+  server.registerTool(
+    'mark_message',
+    {
+      description: 'Mark a message as read or unread, or flagged or unflagged.',
+      inputSchema: markMessageInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'organize')
+        await services.mail.markMessage(
+          args.accountId,
+          {
+            uid: args.uid,
+            ...(args.folder === undefined ? {} : { folder: args.folder }),
+          },
+          {
+            ...(args.seen === undefined ? {} : { seen: args.seen }),
+            ...(args.flagged === undefined ? {} : { flagged: args.flagged }),
+          },
+          actor,
+        )
+        return { ok: true }
+      }),
+  )
+
+  server.registerTool(
+    'move_message',
+    {
+      description: 'Move a message to another folder, for example to Trash or Archive.',
+      inputSchema: moveMessageInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'organize')
+        await services.mail.moveMessage(
+          args.accountId,
+          {
+            uid: args.uid,
+            ...(args.folder === undefined ? {} : { folder: args.folder }),
+          },
+          args.destination,
+          actor,
+        )
+        return { ok: true }
+      }),
+  )
+
+  server.registerTool(
+    'create_folder',
+    {
+      description: 'Create a mail folder.',
+      inputSchema: createFolderInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'organize')
+        return {
+          folder: await services.mail.createFolder(args.accountId, args.path, actor),
+        }
+      }),
+  )
+
+  server.registerTool(
+    'rename_folder',
+    {
+      description: 'Rename a mail folder.',
+      inputSchema: renameFolderInputSchema,
+    },
+    (args) =>
+      run(async () => {
+        requireScope(token, 'organize')
+        return {
+          folder: await services.mail.renameFolder(args.accountId, args.path, args.newPath, actor),
+        }
+      }),
+  )
+
+  server.registerTool(
     'delete_message',
     {
-      description: 'Permanently delete a message from a folder.',
+      description:
+        'Permanently delete a message from a folder, bypassing Trash. This cannot be undone. Set confirm to true.',
       inputSchema: deleteMessageInputSchema,
     },
     (args) =>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const TOKEN_SCOPES = ['read', 'send', 'delete'] as const
+export const TOKEN_SCOPES = ['read', 'send', 'draft', 'organize', 'delete'] as const
 
 export type TokenScope = (typeof TOKEN_SCOPES)[number]
 
