@@ -12,10 +12,11 @@ export async function handleMcpRequest(
   const token = await authenticateBearer(request, services)
 
   if (token === null) {
+    const origin = new URL(request.url).origin
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       headers: {
         'content-type': 'application/json',
-        'www-authenticate': 'Bearer realm="harbor"',
+        'www-authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp"`,
       },
       status: 401,
     })

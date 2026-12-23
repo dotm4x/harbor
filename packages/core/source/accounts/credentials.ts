@@ -15,7 +15,7 @@ export async function resolveCredentials(
   if (encrypted === null) {
     throw new HarborError(
       'validation',
-      'This account has no stored password. Edit it and save the password again.',
+      'This mailbox has no stored password. Edit it and save the password again.',
     )
   }
 

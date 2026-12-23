@@ -380,9 +380,9 @@ export function AccountDialog({
     >
       <Dialog.Content size="medium">
         <Dialog.Header>
-          <Dialog.Title>Email</Dialog.Title>
+          <Dialog.Title>Mailbox</Dialog.Title>
           <Dialog.Description>
-            {account === null ? 'Connect to an email account' : 'Update this email account'}
+            {account === null ? 'Add a mailbox' : 'Edit this mailbox'}
           </Dialog.Description>
         </Dialog.Header>
         <Stack gap={4}>
@@ -547,7 +547,7 @@ export function AccountDialog({
           <Stack gap={3}>
             <Switch
               label="Default sender"
-              description="Use this account when a tool does not name one."
+              description="Use this mailbox when a tool does not name one."
               checked={makeDefault}
               onChange={(event) => {
                 setMakeDefault(event.target.checked)
@@ -555,8 +555,8 @@ export function AccountDialog({
             />
             {account === null ? null : (
               <Switch
-                label="Account active"
-                description="Inactive accounts are skipped by the mail tools."
+                label="Mailbox active"
+                description="Inactive mailboxes are skipped by the mail tools."
                 checked={form.active}
                 onChange={(event) => {
                   update('active', event.target.checked)
@@ -647,7 +647,7 @@ export function AccountDialog({
             }}
           >
             {saving ? <Spinner size="small" /> : null}
-            {account === null ? 'Connect account' : 'Save changes'}
+            {account === null ? 'Add mailbox' : 'Save changes'}
           </Button>
         </Dialog.Footer>
       </Dialog.Content>

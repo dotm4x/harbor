@@ -68,12 +68,12 @@ export function AccountsPage(): ReactElement {
   let content: ReactElement
 
   if (loading) {
-    content = <Spinner label="Loading accounts" />
+    content = <Spinner label="Loading mailboxes" />
   } else if (error !== null) {
     content = (
       <Callout variant="danger" role="alert">
         <Callout.Content>
-          <Callout.Title>Accounts could not be loaded</Callout.Title>
+          <Callout.Title>Mailboxes could not be loaded</Callout.Title>
           {error}
         </Callout.Content>
       </Callout>
@@ -82,9 +82,9 @@ export function AccountsPage(): ReactElement {
     content = (
       <Stack gap={6}>
         {accounts.length === 0 ? (
-          <Text tone="muted">No accounts connected yet.</Text>
+          <Text tone="muted">No mailboxes yet.</Text>
         ) : (
-          <Item.Group variant="boxed" title="Your accounts">
+          <Item.Group variant="boxed" title="Your mailboxes">
             {accounts.map((account) => (
               <Item
                 key={account.id}
@@ -126,7 +126,9 @@ export function AccountsPage(): ReactElement {
       <Inline gap={4} justify="between">
         <Stack gap={1}>
           <Heading level={2}>Mailboxes</Heading>
-          <Text tone="muted">Connect the email accounts Harbor reads from and sends through.</Text>
+          <Text tone="muted">
+            Add the IMAP and SMTP mailboxes Harbor reads from and sends through.
+          </Text>
         </Stack>
         <Tooltip content="Add mailbox">
           <Button

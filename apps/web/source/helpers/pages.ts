@@ -1,1 +1,1 @@
-export type PageId = 'api-keys' | 'mailboxes' | 'overview' | 'settings'
+export type PageId = 'connect' | 'mailboxes' | 'overview' | 'settings'

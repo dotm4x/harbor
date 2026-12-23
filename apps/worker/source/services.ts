@@ -21,12 +21,15 @@ import { SqlAuditRepository } from './durable-object/repositories/audit'
 import { SqlSettingsRepository } from './durable-object/repositories/settings'
 import { SqlTokenRepository } from './durable-object/repositories/tokens'
 import type { Env } from './env'
+import { OAuthService } from './oauth/service'
+import { OAuthStore } from './oauth/store'
 
 export interface HarborServices {
   accounts: AccountService
   audit: AuditService
   loginThrottle: LoginThrottle
   mail: MailService
+  oauth: OAuthService
   session: SessionSigner
   settings: SettingsService
   tokens: TokenService
@@ -65,6 +68,7 @@ export async function createServices(env: Env, sql: SqlStorage): Promise<HarborS
     audit,
     loginThrottle: new LoginThrottle(sql),
     mail,
+    oauth: new OAuthService(new OAuthStore(sql)),
     session: new SessionSigner(keys.sessionKey),
     settings,
     tokens: new TokenService(tokensRepository, audit),

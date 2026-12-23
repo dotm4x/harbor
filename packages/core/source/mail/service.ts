@@ -259,15 +259,15 @@ export class MailService {
 
       if (account === undefined) {
         if (accounts.length === 0) {
-          throw new HarborError('validation', 'No active mail accounts. Add one in the dashboard.')
+          throw new HarborError('validation', 'No active mailboxes. Add one in the dashboard.')
         }
 
-        throw new HarborError('validation', 'Specify accountId or set a default sender account.')
+        throw new HarborError('validation', 'Specify accountId or set a default sender mailbox.')
       }
     }
 
     if (account === undefined) {
-      throw new HarborError('not_found', 'Active mail account not found.')
+      throw new HarborError('not_found', 'Active mailbox not found.')
     }
 
     return {

@@ -15,7 +15,8 @@ import { KeyRound, Mail } from '@dotm4x/ui/icons'
 import type { AccountView, McpToken } from '@harbor/core'
 import { type ReactElement, useEffect, useState } from 'react'
 
-import { errorMessage, listAccounts, listTokens } from '../api/client'
+import { errorMessage, listAccounts, listOAuthSessions, listTokens } from '../api/client'
+import type { OAuthSession } from '../api/client'
 import type { PageId } from '../helpers/pages'
 
 export interface OverviewPageProps {
@@ -26,18 +27,20 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
   const [accounts, setAccounts] = useState<AccountView[]>([])
   const [defaultAccountId, setDefaultAccountId] = useState<string | null>(null)
   const [tokens, setTokens] = useState<McpToken[]>([])
+  const [sessions, setSessions] = useState<OAuthSession[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
 
-    Promise.all([listAccounts(), listTokens()])
-      .then(([accountsResponse, tokensResponse]) => {
+    Promise.all([listAccounts(), listTokens(), listOAuthSessions()])
+      .then(([accountsResponse, tokensResponse, sessionsResponse]) => {
         if (active) {
           setAccounts(accountsResponse.accounts)
           setDefaultAccountId(accountsResponse.defaultAccountId)
           setTokens(tokensResponse.tokens)
+          setSessions(sessionsResponse.sessions)
           setError(null)
           setLoading(false)
         }
@@ -55,6 +58,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
   }, [])
 
   const activeAccounts = accounts.filter((account) => account.active).length
+  const connections = tokens.length + sessions.length
   const defaultAccount = accounts.find((account) => account.id === defaultAccountId) ?? null
   let defaultDescription = 'Used when a tool names no account'
 
@@ -163,11 +167,11 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
             <Mail aria-hidden="true" />
           </Item.Media>
           <Item.Content>
-            <Item.Title>Connect a mailbox</Item.Title>
+            <Item.Title>Add a mailbox</Item.Title>
             <Item.Description>
               {accounts.length > 0
-                ? `${String(accounts.length)} mailbox${accounts.length === 1 ? '' : 'es'} connected`
-                : 'Add an IMAP and SMTP account to get started'}
+                ? `${String(accounts.length)} mailbox${accounts.length === 1 ? '' : 'es'}`
+                : 'Add an IMAP and SMTP mailbox to get started'}
             </Item.Description>
           </Item.Content>
           <Item.Actions>
@@ -182,7 +186,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
             <button
               type="button"
               onClick={() => {
-                onNavigate('api-keys')
+                onNavigate('connect')
               }}
             />
           }
@@ -191,16 +195,16 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
             <KeyRound aria-hidden="true" />
           </Item.Media>
           <Item.Content>
-            <Item.Title>Create an API key</Item.Title>
+            <Item.Title>Connect an MCP client</Item.Title>
             <Item.Description>
-              {tokens.length > 0
-                ? `${String(tokens.length)} API key${tokens.length === 1 ? '' : 's'} created`
-                : 'Create a key so an MCP client can use Harbor'}
+              {connections > 0
+                ? `${String(tokens.length)} API key${tokens.length === 1 ? '' : 's'} · ${String(sessions.length)} session${sessions.length === 1 ? '' : 's'}`
+                : 'Create an API key or authorize a client through OAuth'}
             </Item.Description>
           </Item.Content>
           <Item.Actions>
-            <Badge variant={tokens.length > 0 ? 'success' : 'outline'}>
-              {tokens.length > 0 ? 'Done' : 'To do'}
+            <Badge variant={connections > 0 ? 'success' : 'outline'}>
+              {connections > 0 ? 'Done' : 'To do'}
             </Badge>
             <Item.Indicator />
           </Item.Actions>
@@ -210,7 +214,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
       <Card>
         <Stack gap={4}>
           <Card.Header>
-            <Card.Title>MCP connection</Card.Title>
+            <Card.Title>MCP endpoint</Card.Title>
             <Card.Description>
               Point an MCP client at this URL and send an API key in the Authorization header.
             </Card.Description>

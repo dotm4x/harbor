@@ -60,6 +60,51 @@ const migrations: Migration[] = [
       `INSERT OR IGNORE INTO auth_state (id, failed_attempts, locked_until) VALUES (1, 0, NULL)`,
     ],
   },
+  {
+    id: '0002_oauth',
+    statements: [
+      `CREATE TABLE IF NOT EXISTS oauth_clients (
+        client_id TEXT PRIMARY KEY,
+        client_name TEXT NOT NULL,
+        redirect_uris TEXT NOT NULL,
+        token_endpoint_auth_method TEXT NOT NULL,
+        client_secret_hash TEXT,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS oauth_authorizations (
+        id TEXT PRIMARY KEY,
+        client_id TEXT NOT NULL,
+        redirect_uri TEXT NOT NULL,
+        scopes TEXT NOT NULL,
+        state TEXT,
+        code_challenge TEXT NOT NULL,
+        resource TEXT,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        decision TEXT,
+        code_hash TEXT,
+        code_expires_at TEXT,
+        code_consumed INTEGER NOT NULL DEFAULT 0
+      )`,
+      `CREATE INDEX IF NOT EXISTS oauth_authorizations_code ON oauth_authorizations (code_hash)`,
+      `CREATE TABLE IF NOT EXISTS oauth_sessions (
+        id TEXT PRIMARY KEY,
+        client_id TEXT NOT NULL,
+        client_name TEXT NOT NULL,
+        scopes TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        last_used_at TEXT
+      )`,
+      `CREATE TABLE IF NOT EXISTS oauth_tokens (
+        token_hash TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS oauth_tokens_session ON oauth_tokens (session_id)`,
+    ],
+  },
 ]
 
 export function applyMigrations(sql: SqlStorage): void {

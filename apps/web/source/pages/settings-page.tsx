@@ -114,7 +114,7 @@ export function SettingsPage(): ReactElement {
           <Card.Header>
             <Card.Title>Mail defaults</Card.Title>
             <Card.Description>
-              Used by MCP tools when a call does not specify an account, folder, or limit.
+              Used by MCP tools when a call does not specify a mailbox, folder, or limit.
             </Card.Description>
           </Card.Header>
           <Card.Content>

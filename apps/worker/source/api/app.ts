@@ -19,6 +19,7 @@ import {
   SESSION_TTL_SECONDS,
 } from '../auth/session-cookie'
 import { handleMcpRequest } from '../mcp/handler'
+import { registerOAuthRoutes } from '../oauth/routes'
 import type { HarborServices } from '../services'
 
 import { readJson, requireSession } from './helpers'
@@ -207,6 +208,8 @@ export function createApiApp(runtime: ApiRuntime): Hono {
     await services.tokens.remove(c.req.param('id'))
     return c.json({ ok: true })
   })
+
+  registerOAuthRoutes(app, runtime)
 
   app.all('/mcp', async (c) => {
     const services = await runtime.getServices()

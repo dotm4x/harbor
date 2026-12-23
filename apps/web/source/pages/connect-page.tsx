@@ -24,8 +24,17 @@ import { KeyRound, Plus, Trash } from '@dotm4x/ui/icons'
 import type { CreatedToken, McpToken, TokenScope } from '@harbor/core'
 import { type ReactElement, useEffect, useState } from 'react'
 
-import { createToken, errorMessage, listTokens, revokeToken } from '../api/client'
+import {
+  createToken,
+  errorMessage,
+  listOAuthSessions,
+  listTokens,
+  revokeOAuthSession,
+  revokeToken,
+} from '../api/client'
+import type { OAuthSession } from '../api/client'
 import { formatDate, scopeLabel } from '../helpers/format'
+import { scopeGroups } from '../helpers/scopes'
 
 interface CreatedTokenDialogProps {
   created: CreatedToken | null
@@ -66,60 +75,6 @@ function CreatedTokenDialog({ created, onClose }: CreatedTokenDialogProps) {
     </Dialog>
   )
 }
-
-interface ScopeOption {
-  description: string
-  label: string
-  value: TokenScope
-}
-
-interface ScopeGroup {
-  options: ScopeOption[]
-  title: string
-}
-
-const scopeGroups: ScopeGroup[] = [
-  {
-    title: 'Mail',
-    options: [
-      {
-        value: 'read',
-        label: 'Read mail',
-        description: 'List accounts and folders, search, count, and read messages.',
-      },
-      {
-        value: 'send',
-        label: 'Send mail',
-        description: 'Send new messages and replies from a mailbox.',
-      },
-      {
-        value: 'draft',
-        label: 'Draft mail',
-        description: 'Save drafts in the Drafts folder without sending them.',
-      },
-    ],
-  },
-  {
-    title: 'Mailbox',
-    options: [
-      {
-        value: 'organize',
-        label: 'Organize mail',
-        description: 'Mark messages read or flagged, move messages, and create or rename folders.',
-      },
-    ],
-  },
-  {
-    title: 'Destructive',
-    options: [
-      {
-        value: 'delete',
-        label: 'Permanently delete mail',
-        description: 'Permanently delete messages, bypassing Trash. This cannot be undone.',
-      },
-    ],
-  },
-]
 
 interface CreateTokenDialogProps {
   onClose: () => void
@@ -326,8 +281,78 @@ function TokenRow({ onRevoked, token }: { onRevoked: () => void; token: McpToken
   )
 }
 
-export function ApiKeysPage(): ReactElement {
+function SessionRow({
+  onRevoked,
+  session,
+}: {
+  onRevoked: () => void
+  session: OAuthSession
+}): ReactElement {
+  async function handleRevoke(): Promise<void> {
+    try {
+      await revokeOAuthSession(session.id)
+      toast.success('Session revoked.')
+      onRevoked()
+    } catch (caught) {
+      toast.danger(errorMessage(caught))
+    }
+  }
+
+  return (
+    <Table.Row>
+      <Table.Cell>{session.clientName}</Table.Cell>
+      <Table.Cell>
+        <Inline gap={1}>
+          {session.scopes.map((scope) => (
+            <Badge key={scope} variant="secondary">
+              {scopeLabel(scope)}
+            </Badge>
+          ))}
+        </Inline>
+      </Table.Cell>
+      <Table.Cell>{formatDate(session.createdAt)}</Table.Cell>
+      <Table.Cell>{formatDate(session.lastUsedAt)}</Table.Cell>
+      <Table.Cell align="end">
+        <AlertDialog>
+          <Tooltip content={`Revoke ${session.clientName}`}>
+            <AlertDialog.Trigger>
+              <Button
+                variant="danger"
+                size="icon-small"
+                aria-label={`Revoke ${session.clientName}`}
+              >
+                <Trash aria-hidden="true" />
+              </Button>
+            </AlertDialog.Trigger>
+          </Tooltip>
+          <AlertDialog.Content>
+            <AlertDialog.Header>
+              <AlertDialog.Title>Revoke {session.clientName}?</AlertDialog.Title>
+              <AlertDialog.Description>
+                Any client using this session loses access to Harbor immediately.
+              </AlertDialog.Description>
+            </AlertDialog.Header>
+            <AlertDialog.Footer>
+              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Action
+                variant="danger"
+                onClick={() => {
+                  handleRevoke().catch(() => undefined)
+                }}
+              >
+                Revoke session
+              </AlertDialog.Action>
+            </AlertDialog.Footer>
+          </AlertDialog.Content>
+        </AlertDialog>
+      </Table.Cell>
+    </Table.Row>
+  )
+}
+
+export function ConnectPage(): ReactElement {
   const [tokens, setTokens] = useState<McpToken[]>([])
+  const [sessions, setSessions] = useState<OAuthSession[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
@@ -338,10 +363,11 @@ export function ApiKeysPage(): ReactElement {
   useEffect(() => {
     let active = true
 
-    listTokens()
-      .then((response) => {
+    Promise.all([listTokens(), listOAuthSessions()])
+      .then(([tokensResponse, sessionsResponse]) => {
         if (active) {
-          setTokens(response.tokens)
+          setTokens(tokensResponse.tokens)
+          setSessions(sessionsResponse.sessions)
           setError(null)
           setLoading(false)
         }
@@ -405,19 +431,19 @@ export function ApiKeysPage(): ReactElement {
   return (
     <Stack gap={5}>
       <Stack gap={1}>
-        <Heading level={2}>API Keys</Heading>
+        <Heading level={2}>Connect</Heading>
         <Text tone="muted">
-          Create keys so MCP clients can read and send mail through this Harbor instance.
+          Create API keys or authorize MCP clients with OAuth to access this Harbor instance.
         </Text>
       </Stack>
 
       <Card>
         <Stack gap={4}>
           <Card.Header>
-            <Card.Title>Connection</Card.Title>
+            <Card.Title>MCP endpoint</Card.Title>
             <Card.Description>
-              Use this URL as the Streamable HTTP MCP server and send an API key in the
-              Authorization header.
+              Point an MCP client at this URL. It can authenticate with an API key header or through
+              OAuth.
             </Card.Description>
           </Card.Header>
           <Card.Content>
@@ -470,6 +496,37 @@ export function ApiKeysPage(): ReactElement {
       )}
 
       {content}
+
+      <Stack gap={3}>
+        <Stack gap={1}>
+          <Heading level={3} size="small">
+            Sessions
+          </Heading>
+          <Text size="small" tone="muted">
+            MCP clients authorized through OAuth in the browser.
+          </Text>
+        </Stack>
+        {sessions.length === 0 ? (
+          <Text tone="muted">No OAuth sessions yet.</Text>
+        ) : (
+          <Table aria-label="OAuth sessions">
+            <Table.Header>
+              <Table.Row>
+                <Table.Head>Client</Table.Head>
+                <Table.Head>Scopes</Table.Head>
+                <Table.Head>Created</Table.Head>
+                <Table.Head>Last used</Table.Head>
+                <Table.Head align="end">Action</Table.Head>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {sessions.map((session) => (
+                <SessionRow key={session.id} session={session} onRevoked={refresh} />
+              ))}
+            </Table.Body>
+          </Table>
+        )}
+      </Stack>
 
       <CreateTokenDialog
         open={createOpen}

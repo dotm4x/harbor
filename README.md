@@ -88,7 +88,7 @@ For frontend hot reload, run `pnpm --filter @harbor/web dev` and open `http://lo
 
 ### MCP
 
-Create an API key in the dashboard, then configure an MCP client with:
+Open **Connect** in the dashboard to create an API key or authorize an MCP client through OAuth (clients that support OAuth can point at the MCP URL and complete the login and consent screen). For API key authentication, configure an MCP client with:
 
 - URL: `https://<your-worker>/mcp` (or `http://localhost:8787/mcp` locally)
 - Header: `Authorization: Bearer <api-key>`

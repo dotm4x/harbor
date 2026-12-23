@@ -1,0 +1,195 @@
+import {
+  Button,
+  Callout,
+  Card,
+  Center,
+  Heading,
+  Inline,
+  Item,
+  PasswordInput,
+  Spinner,
+  Stack,
+  Text,
+} from '@dotm4x/ui'
+import { type ReactElement, useEffect, useState } from 'react'
+
+import { decideOAuthConsent, errorMessage, getOAuthConsent, getSession, login } from '../api/client'
+import type { OAuthConsentInfo } from '../api/client'
+import { scopeDetails } from '../helpers/scopes'
+
+export function ConsentPage(): ReactElement {
+  const [id] = useState(() => new URLSearchParams(window.location.search).get('id'))
+  const [info, setInfo] = useState<OAuthConsentInfo | null>(null)
+  const [authenticated, setAuthenticated] = useState(false)
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (id === null) {
+      setError('The authorization request is missing an id.')
+      setLoading(false)
+      return () => undefined
+    }
+
+    let active = true
+
+    Promise.all([getOAuthConsent(id), getSession()])
+      .then(([consent, session]) => {
+        if (active) {
+          setInfo(consent)
+          setAuthenticated(session.authenticated)
+          setError(null)
+          setLoading(false)
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(errorMessage(caught))
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  async function handleLogin(): Promise<void> {
+    setBusy(true)
+    setError(null)
+
+    try {
+      await login(password)
+      setAuthenticated(true)
+      setPassword('')
+    } catch (caught) {
+      setError(errorMessage(caught))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleDecision(decision: 'approve' | 'deny'): Promise<void> {
+    if (id === null) {
+      return
+    }
+
+    setBusy(true)
+    setError(null)
+
+    try {
+      const response = await decideOAuthConsent(id, decision)
+      window.location.assign(response.redirectUrl)
+    } catch (caught) {
+      setError(errorMessage(caught))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Center className="harbor-login">
+      <Card className="harbor-consent-card">
+        <Card.Content>
+          <Stack gap={4}>
+            <Stack gap={1}>
+              <Heading level={1} size="medium">
+                Harbor
+              </Heading>
+              <Text tone="muted">Authorize an MCP client</Text>
+            </Stack>
+
+            {loading ? <Spinner label="Loading authorization request" /> : null}
+
+            {error === null ? null : (
+              <Callout variant="danger" role="alert">
+                <Callout.Content>
+                  <Callout.Title>Authorization could not continue</Callout.Title>
+                  {error}
+                </Callout.Content>
+              </Callout>
+            )}
+
+            {!loading && info !== null && !authenticated ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  handleLogin().catch(() => undefined)
+                }}
+              >
+                <Stack gap={3}>
+                  <Text>
+                    <Text weight="medium">{info.clientName}</Text> wants to access your Harbor
+                    instance. Sign in to continue.
+                  </Text>
+                  <PasswordInput
+                    label="Password"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value)
+                    }}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <Button type="submit" disabled={busy} aria-busy={busy}>
+                    {busy ? <Spinner size="small" /> : null}
+                    Sign in
+                  </Button>
+                </Stack>
+              </form>
+            ) : null}
+
+            {!loading && info !== null && authenticated ? (
+              <Stack gap={4}>
+                <Stack gap={1}>
+                  <Heading level={2} size="medium">
+                    {info.clientName}
+                  </Heading>
+                  <Text tone="muted">
+                    This client wants to access your Harbor and will return to {info.redirectHost}.
+                  </Text>
+                </Stack>
+                <Item.Group variant="boxed" title="Requested permissions">
+                  {info.scopes.map((scope) => {
+                    const details = scopeDetails(scope)
+
+                    return (
+                      <Item key={scope}>
+                        <Item.Content>
+                          <Item.Title>{details.label}</Item.Title>
+                          <Item.Description>{details.description}</Item.Description>
+                        </Item.Content>
+                      </Item>
+                    )
+                  })}
+                </Item.Group>
+                <Inline gap={2} justify="end">
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      handleDecision('deny').catch(() => undefined)
+                    }}
+                  >
+                    Deny
+                  </Button>
+                  <Button
+                    disabled={busy}
+                    aria-busy={busy}
+                    onClick={() => {
+                      handleDecision('approve').catch(() => undefined)
+                    }}
+                  >
+                    {busy ? <Spinner size="small" /> : null}
+                    Allow access
+                  </Button>
+                </Inline>
+              </Stack>
+            ) : null}
+          </Stack>
+        </Card.Content>
+      </Card>
+    </Center>
+  )
+}

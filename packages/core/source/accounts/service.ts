@@ -155,7 +155,7 @@ export class AccountService {
     const account = await this._accounts.find(id)
 
     if (account === null) {
-      throw new HarborError('not_found', 'Account not found.')
+      throw new HarborError('not_found', 'Mailbox not found.')
     }
 
     return account

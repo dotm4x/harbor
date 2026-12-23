@@ -43,5 +43,16 @@ export async function authenticateBearer(
   }
 
   const token = header.slice('Bearer '.length).trim()
-  return token.length === 0 ? null : services.tokens.authenticate(token)
+
+  if (token.length === 0) {
+    return null
+  }
+
+  const apiToken = await services.tokens.authenticate(token)
+
+  if (apiToken !== null) {
+    return apiToken
+  }
+
+  return services.oauth.authenticateAccessToken(token, new Date())
 }

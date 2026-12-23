@@ -1,5 +1,5 @@
 import { Center, Spinner, Tabs, toast } from '@dotm4x/ui'
-import { Home, KeyRound, Mail, Settings } from '@dotm4x/ui/icons'
+import { Home, Mail, Plug, Settings } from '@dotm4x/ui/icons'
 import { type ReactElement, useEffect, useState } from 'react'
 
 import { errorMessage, getSession, logout } from './api/client'
@@ -8,7 +8,8 @@ import { LoginPage } from './components/login-page'
 import type { PageId } from './helpers/pages'
 import { applyThemeMode, initialThemeMode, type ThemeMode } from './helpers/theme'
 import { AccountsPage } from './pages/accounts-page'
-import { ApiKeysPage } from './pages/api-keys-page'
+import { ConnectPage } from './pages/connect-page'
+import { ConsentPage } from './pages/consent-page'
 import { OverviewPage } from './pages/overview-page'
 import { SettingsPage } from './pages/settings-page'
 
@@ -16,7 +17,7 @@ type SessionState = 'authenticated' | 'anonymous' | 'checking'
 
 function isPageId(value: string | null): value is PageId {
   return (
-    value === 'overview' || value === 'mailboxes' || value === 'api-keys' || value === 'settings'
+    value === 'overview' || value === 'mailboxes' || value === 'connect' || value === 'settings'
   )
 }
 
@@ -56,6 +57,10 @@ export function App(): ReactElement {
     } catch (caught) {
       toast.danger(errorMessage(caught))
     }
+  }
+
+  if (window.location.pathname === '/consent') {
+    return <ConsentPage />
   }
 
   if (session === 'checking') {
@@ -102,9 +107,9 @@ export function App(): ReactElement {
             <Mail aria-hidden="true" />
             Mailboxes
           </Tabs.Trigger>
-          <Tabs.Trigger value="api-keys">
-            <KeyRound aria-hidden="true" />
-            API Keys
+          <Tabs.Trigger value="connect">
+            <Plug aria-hidden="true" />
+            Connect
           </Tabs.Trigger>
           <Tabs.Trigger value="settings">
             <Settings aria-hidden="true" />
@@ -117,8 +122,8 @@ export function App(): ReactElement {
         <Tabs.Content value="mailboxes">
           <AccountsPage />
         </Tabs.Content>
-        <Tabs.Content value="api-keys">
-          <ApiKeysPage />
+        <Tabs.Content value="connect">
+          <ConnectPage />
         </Tabs.Content>
         <Tabs.Content value="settings">
           <SettingsPage />

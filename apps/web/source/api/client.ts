@@ -9,6 +9,7 @@ import type {
   Settings,
   SettingsUpdateInput,
   TestConnectionInput,
+  TokenScope,
   UpdateAccountInput,
 } from '@harbor/core'
 
@@ -23,6 +24,25 @@ export interface TokensResponse {
 
 export interface SessionResponse {
   authenticated: boolean
+}
+
+export interface OAuthConsentInfo {
+  clientName: string
+  redirectHost: string
+  scopes: TokenScope[]
+}
+
+export interface OAuthSession {
+  clientId: string
+  clientName: string
+  createdAt: string
+  id: string
+  lastUsedAt: string | null
+  scopes: TokenScope[]
+}
+
+export interface OAuthSessionsResponse {
+  sessions: OAuthSession[]
 }
 
 interface ErrorResponse {
@@ -175,4 +195,28 @@ export function createToken(input: CreateTokenInput): Promise<CreatedToken> {
 
 export function revokeToken(id: string): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getOAuthConsent(id: string): Promise<OAuthConsentInfo> {
+  return request<OAuthConsentInfo>(`/api/oauth/consent/${encodeURIComponent(id)}`)
+}
+
+export function decideOAuthConsent(
+  id: string,
+  decision: 'approve' | 'deny',
+): Promise<{ redirectUrl: string }> {
+  return request<{ redirectUrl: string }>(`/api/oauth/consent/${encodeURIComponent(id)}`, {
+    body: JSON.stringify({ decision }),
+    method: 'POST',
+  })
+}
+
+export function listOAuthSessions(): Promise<OAuthSessionsResponse> {
+  return request<OAuthSessionsResponse>('/api/oauth/sessions')
+}
+
+export function revokeOAuthSession(id: string): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>(`/api/oauth/sessions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
 }
