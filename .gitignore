@@ -32,5 +32,5 @@ test-results/
 .tanstack/
 .assets/
 
-# Agent skills, restored from skills-lock.json
-.agents/skills/
+# Local agent tooling
+.agents/

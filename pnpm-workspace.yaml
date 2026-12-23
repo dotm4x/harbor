@@ -1,10 +1,15 @@
 packages:
+  - '.'
   - 'apps/*'
   - 'packages/*'
 
 allowBuilds:
   esbuild: true
   workerd: true
+
+# Patched versions of transitive dependencies with published advisories.
+overrides:
+  domutils: '>=4.1.0'
 
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-utils@0.67.1'

@@ -110,6 +110,48 @@ next to its `package.json`. In a package that emits, use `.js` extensions in rel
 the emitted ESM resolves at runtime. In one that runs its sources as they are, import the file by
 its real name, `.ts` or `.tsx`.
 
+## Releases
+
+Releases use [Changesets](https://github.com/changesets/changesets) and follow the same path as
+changes: everything starts on `develop` and reaches `main` through a pull request.
+
+1. A change that people who use Harbor will notice needs a changeset. Run `pnpm changeset`, select
+   `harbor` (the internal workspace packages are ignored), choose the bump, and commit the generated
+   file with the change.
+2. To release, run `pnpm release:version` on `develop`. It sets the next version in the root
+   `package.json`, updates [CHANGELOG.md](./CHANGELOG.md), and removes the released changeset files.
+   Commit and push the result.
+3. Open a pull request from `develop` to `main` and merge it once the checks pass.
+
+The merge runs [release.yml](./.github/workflows/release.yml). When `v<version>` has no release
+yet, it runs the quality checks, builds, tags the commit, and creates the GitHub release from the
+changelog. Turn it on with the repository variable `RELEASE_ENABLED` set to `true`. Run the
+workflow again by hand if it fails halfway; work already done is left as it is.
+`pnpm release:github` creates the release by hand and needs `gh` signed in with write access.
+
+Deploying a Worker is separate from a release: each user deploys Harbor to their own Cloudflare
+account. The optional [deploy.yml](./.github/workflows/deploy.yml) workflow runs by hand with the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets in a fork.
+
+Stable releases (`1.0.0` and later) follow semantic versioning. To enter prerelease mode
+(`x.y.z-alpha.n`), run `pnpm changeset pre enter alpha`, and leave it with
+`pnpm changeset pre exit`.
+
+## Writing changesets
+
+A changeset is the release note of one change. Write it for the person using Harbor, not for the
+maintainers.
+
+- **`patch`**: a fix. Something worked as the documentation says it should, and now it does.
+- **`minor`**: anything new or changed while the version is `0.x`, including breaking changes.
+  Start a breaking change with `**Breaking:**` and say what to use instead.
+- **`major`**: only after `1.0.0`, for a breaking change.
+
+Write one to three sentences in the present tense describing what the user can now do or what
+behaves differently. Describe the outcome, not the code: no file names, internal functions, or
+"refactored". One change per changeset. Changes that do not reach users, such as tests, CI, or
+internal refactors, need no changeset.
+
 ## Commits
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) messages, for example
