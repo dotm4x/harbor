@@ -61,7 +61,7 @@ Description: Open-source email infrastructure for agents.
 
 ## Development
 
-Harbor is a single-user tool deployed to your own Cloudflare account. A Worker serves the dashboard and the MCP endpoint. One Durable Object (`HarborDO`) holds the SQLite database with accounts, encrypted credentials, MCP tokens, settings, and the audit log.
+Harbor is a single-user tool deployed to your own Cloudflare account. A Worker serves the dashboard and the MCP endpoint. One Durable Object (`HarborDO`) holds the SQLite database with accounts, encrypted credentials, API keys, settings, and the audit log.
 
 ```text
 packages/core   domain services, ports, schemas, and security primitives
@@ -88,12 +88,12 @@ For frontend hot reload, run `pnpm --filter @harbor/web dev` and open `http://lo
 
 ### MCP
 
-Create a token in the dashboard, then configure an MCP client with:
+Create an API key in the dashboard, then configure an MCP client with:
 
 - URL: `https://<your-worker>/mcp` (or `http://localhost:8787/mcp` locally)
-- Header: `Authorization: Bearer <token>`
+- Header: `Authorization: Bearer <api-key>`
 
-Tokens carry explicit scopes: `read`, `send`, and `delete`.
+API keys carry explicit scopes: `read`, `send`, and `delete`.
 
 ### Deploy
 

@@ -1,24 +1,27 @@
 import { Center, Spinner, Tabs, toast } from '@dotm4x/ui'
-import { Activity, KeyRound, Mail } from '@dotm4x/ui/icons'
+import { KeyRound, LayoutDashboard, Mail, Settings } from '@dotm4x/ui/icons'
 import { type ReactElement, useEffect, useState } from 'react'
 
 import { errorMessage, getSession, logout } from './api/client'
 import { AppShell } from './components/app-shell'
 import { LoginPage } from './components/login-page'
+import type { PageId } from './helpers/pages'
 import { AccountsPage } from './pages/accounts-page'
-import { ActivityPage } from './pages/activity-page'
-import { TokensPage } from './pages/tokens-page'
+import { ApiKeysPage } from './pages/api-keys-page'
+import { OverviewPage } from './pages/overview-page'
+import { SettingsPage } from './pages/settings-page'
 
 type SessionState = 'authenticated' | 'anonymous' | 'checking'
-type PageId = 'accounts' | 'activity' | 'tokens'
 
 function isPageId(value: string | null): value is PageId {
-  return value === 'accounts' || value === 'tokens' || value === 'activity'
+  return (
+    value === 'overview' || value === 'mailboxes' || value === 'api-keys' || value === 'settings'
+  )
 }
 
 export function App(): ReactElement {
   const [session, setSession] = useState<SessionState>('checking')
-  const [page, setPage] = useState<PageId>('accounts')
+  const [page, setPage] = useState<PageId>('overview')
 
   useEffect(() => {
     let active = true
@@ -61,7 +64,7 @@ export function App(): ReactElement {
     return (
       <LoginPage
         onAuthenticated={() => {
-          setPage('accounts')
+          setPage('overview')
           setSession('authenticated')
         }}
       />
@@ -83,27 +86,34 @@ export function App(): ReactElement {
         }}
       >
         <Tabs.List aria-label="Harbor sections">
-          <Tabs.Trigger value="accounts">
+          <Tabs.Trigger value="overview">
+            <LayoutDashboard aria-hidden="true" />
+            Overview
+          </Tabs.Trigger>
+          <Tabs.Trigger value="mailboxes">
             <Mail aria-hidden="true" />
             Mailboxes
           </Tabs.Trigger>
-          <Tabs.Trigger value="tokens">
+          <Tabs.Trigger value="api-keys">
             <KeyRound aria-hidden="true" />
-            MCP tokens
+            API Keys
           </Tabs.Trigger>
-          <Tabs.Trigger value="activity">
-            <Activity aria-hidden="true" />
-            Activity
+          <Tabs.Trigger value="settings">
+            <Settings aria-hidden="true" />
+            Settings
           </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="accounts">
+        <Tabs.Content value="overview">
+          <OverviewPage onNavigate={setPage} />
+        </Tabs.Content>
+        <Tabs.Content value="mailboxes">
           <AccountsPage />
         </Tabs.Content>
-        <Tabs.Content value="tokens">
-          <TokensPage />
+        <Tabs.Content value="api-keys">
+          <ApiKeysPage />
         </Tabs.Content>
-        <Tabs.Content value="activity">
-          <ActivityPage />
+        <Tabs.Content value="settings">
+          <SettingsPage />
         </Tabs.Content>
       </Tabs>
     </AppShell>

@@ -28,7 +28,9 @@ export interface ApiRuntime {
 }
 
 const settingsInputSchema = z.object({
-  defaultAccountId: z.string().min(1).nullable(),
+  defaultAccountId: z.string().min(1).nullable().optional(),
+  defaultFolder: z.string().trim().min(1).max(255).optional(),
+  defaultLimit: z.number().int().min(1).max(100).optional(),
 })
 
 const loginInputSchema = z.object({
@@ -171,11 +173,17 @@ export function createApiApp(runtime: ApiRuntime): Hono {
     return c.json({ ok: true })
   })
 
+  app.get('/api/settings', async (c) => {
+    const services = await runtime.getServices()
+    await requireSession(c.req.raw, services)
+    return c.json({ settings: await services.settings.get() })
+  })
+
   app.put('/api/settings', async (c) => {
     const services = await runtime.getServices()
     await requireSession(c.req.raw, services)
     const input = await readJson(c.req.raw, settingsInputSchema)
-    const settings = await services.settings.setDefaultAccount(input.defaultAccountId)
+    const settings = await services.settings.update(input)
     return c.json({ settings })
   })
 
@@ -198,15 +206,6 @@ export function createApiApp(runtime: ApiRuntime): Hono {
     await requireSession(c.req.raw, services)
     await services.tokens.remove(c.req.param('id'))
     return c.json({ ok: true })
-  })
-
-  app.get('/api/activity', async (c) => {
-    const services = await runtime.getServices()
-    await requireSession(c.req.raw, services)
-    const rawLimit = c.req.query('limit')
-    const parsedLimit = rawLimit === undefined ? 50 : Number.parseInt(rawLimit, 10)
-    const entries = await services.audit.list(Number.isNaN(parsedLimit) ? 50 : parsedLimit)
-    return c.json({ entries })
   })
 
   app.all('/mcp', async (c) => {

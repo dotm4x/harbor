@@ -1,12 +1,13 @@
 import type {
   AccountView,
-  AuditEntry,
   ConnectionTestResult,
   CreateAccountInput,
   CreatedToken,
   CreateTokenInput,
   DetectedMailConfig,
   McpToken,
+  Settings,
+  SettingsUpdateInput,
   TestConnectionInput,
   UpdateAccountInput,
 } from '@harbor/core'
@@ -18,10 +19,6 @@ export interface AccountsResponse {
 
 export interface TokensResponse {
   tokens: McpToken[]
-}
-
-export interface ActivityResponse {
-  entries: AuditEntry[]
 }
 
 export interface SessionResponse {
@@ -148,13 +145,21 @@ export function testConnection(
   })
 }
 
-export function setDefaultAccount(
-  defaultAccountId: string | null,
-): Promise<{ settings: { defaultAccountId: string | null } }> {
-  return request<{ settings: { defaultAccountId: string | null } }>('/api/settings', {
-    body: JSON.stringify({ defaultAccountId }),
+export function getSettings(): Promise<{ settings: Settings }> {
+  return request<{ settings: Settings }>('/api/settings')
+}
+
+export function updateSettings(input: SettingsUpdateInput): Promise<{ settings: Settings }> {
+  return request<{ settings: Settings }>('/api/settings', {
+    body: JSON.stringify(input),
     method: 'PUT',
   })
+}
+
+export function setDefaultAccount(
+  defaultAccountId: string | null,
+): Promise<{ settings: Settings }> {
+  return updateSettings({ defaultAccountId })
 }
 
 export function listTokens(): Promise<TokensResponse> {
@@ -170,8 +175,4 @@ export function createToken(input: CreateTokenInput): Promise<CreatedToken> {
 
 export function revokeToken(id: string): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>(`/api/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' })
-}
-
-export function listActivity(): Promise<ActivityResponse> {
-  return request<ActivityResponse>('/api/activity')
 }

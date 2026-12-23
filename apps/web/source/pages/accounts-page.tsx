@@ -152,12 +152,13 @@ export function AccountsPage(): ReactElement {
           <Text tone="muted">Connect the email accounts Harbor reads from and sends through.</Text>
         </Stack>
         <Button
+          size="icon"
+          aria-label="Add mailbox"
           onClick={() => {
             openCreate()
           }}
         >
           <Plus aria-hidden="true" />
-          Add mailbox
         </Button>
       </Inline>
 

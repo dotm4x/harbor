@@ -26,8 +26,6 @@ export interface MailServiceDependencies {
   vault: CredentialVault
 }
 
-const defaultFolder = 'INBOX'
-const defaultLimit = 20
 const maxLimit = 100
 
 interface ResolvedAccount {
@@ -66,10 +64,10 @@ export class MailService {
     accountId: string | undefined,
     query: { folder?: string; limit?: number },
   ): Promise<MessageSummary[]> {
-    const resolved = await this._resolve(accountId)
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
     return this._transport.listMessages(resolved.credentials, {
-      folder: query.folder ?? defaultFolder,
-      limit: this._normalizeLimit(query.limit),
+      folder: query.folder ?? settings.defaultFolder,
+      limit: this._normalizeLimit(query.limit ?? settings.defaultLimit),
     })
   }
 
@@ -77,10 +75,10 @@ export class MailService {
     accountId: string | undefined,
     query: { query: string; folder?: string; limit?: number },
   ): Promise<MessageSummary[]> {
-    const resolved = await this._resolve(accountId)
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
     return this._transport.searchMessages(resolved.credentials, {
-      folder: query.folder ?? defaultFolder,
-      limit: this._normalizeLimit(query.limit),
+      folder: query.folder ?? settings.defaultFolder,
+      limit: this._normalizeLimit(query.limit ?? settings.defaultLimit),
       query: query.query,
     })
   }
@@ -89,9 +87,9 @@ export class MailService {
     accountId: string | undefined,
     query: GetMessageQuery,
   ): Promise<MessageDetail> {
-    const resolved = await this._resolve(accountId)
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
     return this._transport.getMessage(resolved.credentials, {
-      folder: query.folder ?? defaultFolder,
+      folder: query.folder ?? settings.defaultFolder,
       uid: query.uid,
     })
   }
@@ -125,8 +123,8 @@ export class MailService {
     query: GetMessageQuery,
     actor = 'mcp',
   ): Promise<void> {
-    const resolved = await this._resolve(accountId)
-    const folder = query.folder ?? defaultFolder
+    const [resolved, settings] = await Promise.all([this._resolve(accountId), this._settings.get()])
+    const folder = query.folder ?? settings.defaultFolder
     await this._transport.deleteMessage(resolved.credentials, { folder, uid: query.uid })
     await this._audit.record({
       accountId: resolved.account.id,
@@ -137,11 +135,7 @@ export class MailService {
     })
   }
 
-  private _normalizeLimit(limit: number | undefined): number {
-    if (limit === undefined) {
-      return defaultLimit
-    }
-
+  private _normalizeLimit(limit: number): number {
     return Math.min(Math.max(limit, 1), maxLimit)
   }
 

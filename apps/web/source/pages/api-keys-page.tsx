@@ -40,22 +40,22 @@ function CreatedTokenDialog({ created, onClose }: CreatedTokenDialogProps) {
     >
       <Dialog.Content size="medium">
         <Dialog.Header>
-          <Dialog.Title>Copy your token</Dialog.Title>
+          <Dialog.Title>Copy your API key</Dialog.Title>
           <Dialog.Description>
-            This token is shown once. Store it where your MCP client can read it.
+            This API key is shown once. Store it where your MCP client can read it.
           </Dialog.Description>
         </Dialog.Header>
         <Stack gap={3}>
-          <Input label="MCP token" value={created?.token ?? ''} readOnly className="harbor-break" />
+          <Input label="API key" value={created?.token ?? ''} readOnly className="harbor-break" />
           <Callout variant="warning">
             <Callout.Content>
               <Callout.Title>It cannot be shown again</Callout.Title>
-              If the token is lost, revoke it and create a new one.
+              If the API key is lost, revoke it and create a new one.
             </Callout.Content>
           </Callout>
         </Stack>
         <Dialog.Footer>
-          <CopyButton value={created?.token ?? ''} label="Copy token" variant="outline" />
+          <CopyButton value={created?.token ?? ''} label="Copy API key" variant="outline" />
           <Dialog.Close>Done</Dialog.Close>
         </Dialog.Footer>
       </Dialog.Content>
@@ -103,7 +103,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
     }
 
     if (name.trim().length === 0) {
-      setError('Enter a token name.')
+      setError('Enter an API key name.')
       return
     }
 
@@ -136,14 +136,14 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
     >
       <Dialog.Content size="medium">
         <Dialog.Header>
-          <Dialog.Title>Create MCP token</Dialog.Title>
+          <Dialog.Title>Create API key</Dialog.Title>
           <Dialog.Description>
-            Choose what an agent holding this token may do. Scopes can be revoked at any time.
+            Choose what a client holding this key may do. Scopes can be revoked at any time.
           </Dialog.Description>
         </Dialog.Header>
         <Stack gap={4}>
           <Input
-            label="Token name (required)"
+            label="Key name (required)"
             value={name}
             onChange={(event) => {
               setName(event.target.value)
@@ -180,7 +180,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
           {error === null ? null : (
             <Callout variant="danger" role="alert">
               <Callout.Content>
-                <Callout.Title>The token could not be created</Callout.Title>
+                <Callout.Title>The API key could not be created</Callout.Title>
                 {error}
               </Callout.Content>
             </Callout>
@@ -196,7 +196,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
             }}
           >
             {saving ? <Spinner size="small" /> : null}
-            Create token
+            Create API key
           </Button>
         </Dialog.Footer>
       </Dialog.Content>
@@ -208,7 +208,7 @@ function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToke
   async function handleRevoke(): Promise<void> {
     try {
       await revokeToken(token.id)
-      toast.success('Token revoked.')
+      toast.success('API key revoked.')
       onRevoked()
     } catch (caught) {
       toast.danger(errorMessage(caught))
@@ -251,7 +251,7 @@ function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToke
               <AlertDialog.Header>
                 <AlertDialog.Title>Revoke {token.name}?</AlertDialog.Title>
                 <AlertDialog.Description>
-                  Any agent using this token loses access to Harbor immediately.
+                  Any client using this API key loses access to Harbor immediately.
                 </AlertDialog.Description>
               </AlertDialog.Header>
               <AlertDialog.Footer>
@@ -262,7 +262,7 @@ function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToke
                     handleRevoke().catch(() => undefined)
                   }}
                 >
-                  Revoke token
+                  Revoke API key
                 </AlertDialog.Action>
               </AlertDialog.Footer>
             </AlertDialog.Content>
@@ -273,7 +273,7 @@ function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToke
   )
 }
 
-export function TokensPage(): ReactElement {
+export function ApiKeysPage(): ReactElement {
   const [tokens, setTokens] = useState<McpToken[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -312,7 +312,7 @@ export function TokensPage(): ReactElement {
   let content: ReactElement
 
   if (loading) {
-    content = <Spinner label="Loading tokens" />
+    content = <Spinner label="Loading API keys" />
   } else if (tokens.length === 0) {
     content = (
       <Empty variant="outline">
@@ -320,9 +320,9 @@ export function TokensPage(): ReactElement {
           <Empty.Media variant="icon">
             <KeyRound aria-hidden="true" />
           </Empty.Media>
-          <Empty.Title>No tokens yet</Empty.Title>
+          <Empty.Title>No API keys yet</Empty.Title>
           <Empty.Description>
-            Create a token so an agent can read or send mail through Harbor.
+            Create an API key so an MCP client can read or send mail through Harbor.
           </Empty.Description>
         </Empty.Header>
         <Empty.Content>
@@ -331,7 +331,7 @@ export function TokensPage(): ReactElement {
               setCreateOpen(true)
             }}
           >
-            Create token
+            Create API key
           </Button>
         </Empty.Content>
       </Empty>
@@ -349,9 +349,9 @@ export function TokensPage(): ReactElement {
   return (
     <Stack gap={5}>
       <Stack gap={1}>
-        <Heading level={2}>MCP access</Heading>
+        <Heading level={2}>API Keys</Heading>
         <Text tone="muted">
-          Connect an MCP client to this Harbor instance. Requests authenticate with a bearer token.
+          Create keys so MCP clients can read and send mail through this Harbor instance.
         </Text>
       </Stack>
 
@@ -360,8 +360,8 @@ export function TokensPage(): ReactElement {
           <Card.Header>
             <Card.Title>Connection</Card.Title>
             <Card.Description>
-              Use this URL as the Streamable HTTP MCP server and send a token in the Authorization
-              header.
+              Use this URL as the Streamable HTTP MCP server and send an API key in the
+              Authorization header.
             </Card.Description>
           </Card.Header>
           <Card.Content>
@@ -380,21 +380,21 @@ export function TokensPage(): ReactElement {
 
       <Inline gap={4} justify="between">
         <Heading level={3} size="small">
-          Tokens
+          API keys
         </Heading>
         <Button
           onClick={() => {
             setCreateOpen(true)
           }}
         >
-          Create token
+          Create API key
         </Button>
       </Inline>
 
       {error === null ? null : (
         <Callout variant="danger" role="alert">
           <Callout.Content>
-            <Callout.Title>Tokens could not be loaded</Callout.Title>
+            <Callout.Title>API keys could not be loaded</Callout.Title>
             {error}
           </Callout.Content>
         </Callout>
@@ -410,7 +410,7 @@ export function TokensPage(): ReactElement {
         onCreated={(nextCreated) => {
           setCreateOpen(false)
           setCreated(nextCreated)
-          toast.success('Token created.')
+          toast.success('API key created.')
           refresh()
         }}
       />
