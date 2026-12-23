@@ -1,4 +1,4 @@
-import { Button, Container, Heading, Inline, Stack, Text } from '@dotm4x/ui'
+import { AlertDialog, Button, Container, Heading, Inline, Stack, Text, Tooltip } from '@dotm4x/ui'
 import { LogOut } from '@dotm4x/ui/icons'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -21,10 +21,27 @@ export function AppShell({ children, onLogout }: AppShellProps): ReactElement {
                 Every mailbox. One interface.
               </Text>
             </Stack>
-            <Button variant="ghost" size="small" onClick={onLogout}>
-              <LogOut aria-hidden="true" />
-              Sign out
-            </Button>
+            <AlertDialog>
+              <Tooltip content="Sign out">
+                <AlertDialog.Trigger>
+                  <Button variant="ghost" size="icon" aria-label="Sign out">
+                    <LogOut aria-hidden="true" />
+                  </Button>
+                </AlertDialog.Trigger>
+              </Tooltip>
+              <AlertDialog.Content>
+                <AlertDialog.Header>
+                  <AlertDialog.Title>Sign out?</AlertDialog.Title>
+                  <AlertDialog.Description>
+                    Signing in again is needed to use Harbor.
+                  </AlertDialog.Description>
+                </AlertDialog.Header>
+                <AlertDialog.Footer>
+                  <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                  <AlertDialog.Action onClick={onLogout}>Sign out</AlertDialog.Action>
+                </AlertDialog.Footer>
+              </AlertDialog.Content>
+            </AlertDialog>
           </Inline>
         </Container>
       </header>
