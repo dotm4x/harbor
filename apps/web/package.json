@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@dotm4x/ui": "1.0.1",
+    "@dotm4x/ui": "2.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@harbor/core": "workspace:*"

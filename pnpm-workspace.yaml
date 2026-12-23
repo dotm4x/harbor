@@ -35,3 +35,4 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-ia32-msvc@1.99.0'
   - '@oxlint/binding-win32-x64-msvc@1.99.0'
   - 'oxlint-plugin-eslint@1.99.0'
+  - '@dotm4x/ui@2.0.0'

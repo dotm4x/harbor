@@ -212,8 +212,8 @@ importers:
   apps/web:
     dependencies:
       '@dotm4x/ui':
-        specifier: 1.0.1
-        version: 1.0.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        specifier: 2.0.0
+        version: 2.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@harbor/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -495,8 +495,8 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@dotm4x/ui@1.0.1':
-    resolution: {integrity: sha512-FYf1U1p2yV7zwm6pa3q1DpVXVxxr5dRv46UONafzQBWE0Je+sSiUhLT1OoeYmesV5FlDAGf3b01OKy7hvukIRQ==}
+  '@dotm4x/ui@2.0.0':
+    resolution: {integrity: sha512-Fal8L/lnB65UuZ5Wvzec6akYIGCqhQv0zq490aKafSEcZnVWXrCiNpArIHHm1RT0aqx7aHCUlEcerMCJrRpuVQ==}
     peerDependencies:
       '@google/model-viewer': ^4.4.0
       react: ^19.0.0
@@ -3462,7 +3462,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@dotm4x/ui@1.0.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@dotm4x/ui@2.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/geist': 5.3.1
