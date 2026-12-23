@@ -1,0 +1,62 @@
+@layer reset, m4x, app;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer app {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--m4x-color-background);
+    color: var(--m4x-color-text);
+  }
+
+  .harbor-shell {
+    min-height: 100vh;
+  }
+
+  .harbor-header {
+    border-block-end: 1px solid var(--m4x-color-border);
+    background: var(--m4x-color-surface);
+    padding-block: 12px;
+  }
+
+  .harbor-page {
+    padding-block: 32px 64px;
+  }
+
+  .harbor-login {
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .harbor-break {
+    overflow-wrap: anywhere;
+  }
+
+  .harbor-section {
+    border-block-start: 1px solid var(--m4x-color-border);
+    padding-block-start: 16px;
+  }
+}
+
+@layer app {
+  .harbor-login-card {
+    width: min(100%, 24rem);
+  }
+}
+
+@layer app {
+  .harbor-consent-card {
+    width: min(100%, 28rem);
+  }
+}

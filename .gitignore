@@ -31,3 +31,6 @@ test-results/
 .next/
 .tanstack/
 .assets/
+
+# Local agent tooling
+.agents/
