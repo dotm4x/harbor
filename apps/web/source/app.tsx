@@ -1,11 +1,12 @@
 import { Center, Spinner, Tabs, toast } from '@dotm4x/ui'
-import { KeyRound, LayoutDashboard, Mail, Settings } from '@dotm4x/ui/icons'
+import { Home, KeyRound, Mail, Settings } from '@dotm4x/ui/icons'
 import { type ReactElement, useEffect, useState } from 'react'
 
 import { errorMessage, getSession, logout } from './api/client'
 import { AppShell } from './components/app-shell'
 import { LoginPage } from './components/login-page'
 import type { PageId } from './helpers/pages'
+import { applyThemeMode, initialThemeMode, type ThemeMode } from './helpers/theme'
 import { AccountsPage } from './pages/accounts-page'
 import { ApiKeysPage } from './pages/api-keys-page'
 import { OverviewPage } from './pages/overview-page'
@@ -22,6 +23,11 @@ function isPageId(value: string | null): value is PageId {
 export function App(): ReactElement {
   const [session, setSession] = useState<SessionState>('checking')
   const [page, setPage] = useState<PageId>('overview')
+  const [theme, setTheme] = useState<ThemeMode>(() => initialThemeMode())
+
+  useEffect(() => {
+    applyThemeMode(theme)
+  }, [theme])
 
   useEffect(() => {
     let active = true
@@ -73,6 +79,8 @@ export function App(): ReactElement {
 
   return (
     <AppShell
+      theme={theme}
+      onThemeChange={setTheme}
       onLogout={() => {
         handleLogout().catch(() => undefined)
       }}
@@ -87,7 +95,7 @@ export function App(): ReactElement {
       >
         <Tabs.List aria-label="Harbor sections">
           <Tabs.Trigger value="overview">
-            <LayoutDashboard aria-hidden="true" />
+            <Home aria-hidden="true" />
             Overview
           </Tabs.Trigger>
           <Tabs.Trigger value="mailboxes">

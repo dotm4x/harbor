@@ -5,8 +5,7 @@ import {
   CopyButton,
   Grid,
   Heading,
-  Inline,
-  Input,
+  InputGroup,
   Item,
   Spinner,
   Stack,
@@ -218,10 +217,19 @@ export function OverviewPage({ onNavigate }: OverviewPageProps): ReactElement {
           </Card.Header>
           <Card.Content>
             <Stack gap={3}>
-              <Inline gap={2}>
-                <Input label="MCP server URL" value={mcpUrl} readOnly className="harbor-break" />
-                <CopyButton value={mcpUrl} label="Copy URL" variant="outline" />
-              </Inline>
+              <InputGroup label="MCP server URL" readOnly>
+                <InputGroup.Addon>
+                  <CopyButton
+                    value={mcpUrl}
+                    label="Copy URL"
+                    copiedLabel="URL copied"
+                    showLabel={false}
+                    variant="ghost"
+                    size="icon-small"
+                  />
+                </InputGroup.Addon>
+                <InputGroup.Input value={mcpUrl} className="harbor-break" />
+              </InputGroup>
               <Text size="small" mono tone="muted">
                 Authorization: Bearer &lt;API key&gt;
               </Text>

@@ -4,8 +4,8 @@ import {
   Card,
   CopyButton,
   Heading,
-  Inline,
   Input,
+  InputGroup,
   Select,
   Spinner,
   Stack,
@@ -213,10 +213,19 @@ export function SettingsPage(): ReactElement {
           </Card.Header>
           <Card.Content>
             <Stack gap={3}>
-              <Inline gap={2}>
-                <Input label="MCP server URL" value={mcpUrl} readOnly className="harbor-break" />
-                <CopyButton value={mcpUrl} label="Copy URL" variant="outline" />
-              </Inline>
+              <InputGroup label="MCP server URL" readOnly>
+                <InputGroup.Addon>
+                  <CopyButton
+                    value={mcpUrl}
+                    label="Copy URL"
+                    copiedLabel="URL copied"
+                    showLabel={false}
+                    variant="ghost"
+                    size="icon-small"
+                  />
+                </InputGroup.Addon>
+                <InputGroup.Input value={mcpUrl} className="harbor-break" />
+              </InputGroup>
               <Text size="small" tone="muted">
                 The dashboard password and signing secret come from Worker secrets (HARBOR_PASSWORD
                 and HARBOR_SECRET). Changing HARBOR_SECRET makes saved mailbox passwords unreadable
