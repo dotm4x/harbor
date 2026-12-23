@@ -19,7 +19,7 @@ import {
   toast,
   Tooltip,
 } from '@dotm4x/ui'
-import { KeyRound, Plus } from '@dotm4x/ui/icons'
+import { KeyRound, Plus, Trash } from '@dotm4x/ui/icons'
 import type { CreatedToken, McpToken, TokenScope } from '@harbor/core'
 import { type ReactElement, useEffect, useState } from 'react'
 
@@ -239,11 +239,13 @@ function TokenRow({ onRevoked, token }: { onRevoked: () => void; token: McpToken
       <Table.Cell>{formatDate(token.lastUsedAt)}</Table.Cell>
       <Table.Cell align="end">
         <AlertDialog>
-          <AlertDialog.Trigger>
-            <Button variant="danger" size="small">
-              Revoke
-            </Button>
-          </AlertDialog.Trigger>
+          <Tooltip content={`Revoke ${token.name}`}>
+            <AlertDialog.Trigger>
+              <Button variant="danger" size="icon-small" aria-label={`Revoke ${token.name}`}>
+                <Trash aria-hidden="true" />
+              </Button>
+            </AlertDialog.Trigger>
+          </Tooltip>
           <AlertDialog.Content>
             <AlertDialog.Header>
               <AlertDialog.Title>Revoke {token.name}?</AlertDialog.Title>
