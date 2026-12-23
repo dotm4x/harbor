@@ -105,6 +105,10 @@ const migrations: Migration[] = [
       `CREATE INDEX IF NOT EXISTS oauth_tokens_session ON oauth_tokens (session_id)`,
     ],
   },
+  {
+    id: '0003_oauth_logo',
+    statements: ['ALTER TABLE oauth_clients ADD COLUMN logo_uri TEXT'],
+  },
 ]
 
 export function applyMigrations(sql: SqlStorage): void {

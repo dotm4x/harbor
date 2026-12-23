@@ -5,6 +5,7 @@ export interface OAuthClientRecord {
   clientName: string
   clientSecretHash: string | null
   createdAt: string
+  logoUri: string | null
   redirectUris: string[]
   tokenEndpointAuthMethod: string
 }
@@ -44,6 +45,7 @@ export interface OAuthTokenRecord {
 
 export interface OAuthConsentInfo {
   clientName: string
+  logoUrl: string | null
   redirectHost: string
   scopes: TokenScope[]
 }

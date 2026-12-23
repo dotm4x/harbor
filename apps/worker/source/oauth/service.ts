@@ -1,5 +1,5 @@
 import type { McpToken, TokenScope } from '@harbor/core'
-import { hashToken, toBase64Url, TOKEN_SCOPES } from '@harbor/core'
+import { formatClientName, hashToken, toBase64Url, TOKEN_SCOPES } from '@harbor/core'
 
 import { type OAuthStore } from './store'
 import {
@@ -44,21 +44,21 @@ function parseRequestedScopes(value: string | null): TokenScope[] {
   return scopes
 }
 
-function isAllowedRedirectUri(value: string): boolean {
+function isAllowedHttpUri(value: string): boolean {
   try {
     const url = new URL(value)
-
-    if (url.protocol === 'https:') {
-      return true
-    }
-
     return (
-      url.protocol === 'http:' &&
-      (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]')
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' &&
+        (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]'))
     )
   } catch {
     return false
   }
+}
+
+function isAllowedRedirectUri(value: string): boolean {
+  return isAllowedHttpUri(value)
 }
 
 function asRecord(value: unknown): { [key: string]: unknown } {
@@ -125,8 +125,10 @@ export class OAuthService {
     const rawName = record.client_name
     const clientName =
       typeof rawName === 'string' && rawName.trim().length > 0
-        ? rawName.trim().slice(0, 120)
+        ? formatClientName(rawName.trim().slice(0, 120))
         : 'MCP client'
+    const rawLogo = record.logo_uri
+    const logoUri = typeof rawLogo === 'string' && isAllowedHttpUri(rawLogo) ? rawLogo : null
     const rawMethod = record.token_endpoint_auth_method
     const method = typeof rawMethod === 'string' ? rawMethod : 'none'
 
@@ -145,6 +147,7 @@ export class OAuthService {
       clientName,
       clientSecretHash: clientSecret === null ? null : await hashToken(clientSecret),
       createdAt,
+      logoUri,
       redirectUris,
       tokenEndpointAuthMethod: method,
     }
@@ -229,7 +232,8 @@ export class OAuthService {
     }
 
     return {
-      clientName: client.clientName,
+      clientName: formatClientName(client.clientName),
+      logoUrl: client.logoUri,
       redirectHost: new URL(request.redirectUri).host,
       scopes: request.scopes,
     }
@@ -318,14 +322,17 @@ export class OAuthService {
       createdAt: session.createdAt,
       id: session.id,
       lastUsedAt,
-      name: session.clientName,
+      name: formatClientName(session.clientName),
       prefix: 'oauth',
       scopes: session.scopes,
     }
   }
 
   public listSessions(): OAuthSessionRecord[] {
-    return this._store.listSessions()
+    return this._store.listSessions().map((session) => ({
+      ...session,
+      clientName: formatClientName(session.clientName),
+    }))
   }
 
   public revokeSession(id: string): void {
@@ -373,7 +380,7 @@ export class OAuthService {
     const createdAt = now.toISOString()
     const session: OAuthSessionRecord = {
       clientId: client.clientId,
-      clientName: client.clientName,
+      clientName: formatClientName(client.clientName),
       createdAt,
       id: randomId('harbor_session'),
       lastUsedAt: null,

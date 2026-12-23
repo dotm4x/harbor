@@ -28,6 +28,7 @@ export interface SessionResponse {
 
 export interface OAuthConsentInfo {
   clientName: string
+  logoUrl: string | null
   redirectHost: string
   scopes: TokenScope[]
 }

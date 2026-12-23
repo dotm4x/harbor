@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Callout,
   Card,
@@ -15,6 +16,7 @@ import { type ReactElement, useEffect, useState } from 'react'
 
 import { decideOAuthConsent, errorMessage, getOAuthConsent, getSession, login } from '../api/client'
 import type { OAuthConsentInfo } from '../api/client'
+import { clientIcon } from '../helpers/client-icon'
 import { scopeDetails } from '../helpers/scopes'
 
 export function ConsentPage(): ReactElement {
@@ -111,6 +113,25 @@ export function ConsentPage(): ReactElement {
               </Callout>
             )}
 
+            {!loading && info !== null ? (
+              <Inline gap={3} align="center">
+                <Avatar size="large">
+                  {info.logoUrl === null ? null : (
+                    <Avatar.Image src={info.logoUrl} alt={info.clientName} />
+                  )}
+                  <Avatar.Fallback>{clientIcon(info.clientName)}</Avatar.Fallback>
+                </Avatar>
+                <Stack gap={1}>
+                  <Heading level={2} size="medium">
+                    {info.clientName}
+                  </Heading>
+                  <Text size="small" tone="muted">
+                    Will return to {info.redirectHost}
+                  </Text>
+                </Stack>
+              </Inline>
+            ) : null}
+
             {!loading && info !== null && !authenticated ? (
               <form
                 onSubmit={(event) => {
@@ -119,10 +140,7 @@ export function ConsentPage(): ReactElement {
                 }}
               >
                 <Stack gap={3}>
-                  <Text>
-                    <Text weight="medium">{info.clientName}</Text> wants to access your Harbor
-                    instance. Sign in to continue.
-                  </Text>
+                  <Text>Sign in to review this request.</Text>
                   <PasswordInput
                     label="Password"
                     value={password}
@@ -142,14 +160,7 @@ export function ConsentPage(): ReactElement {
 
             {!loading && info !== null && authenticated ? (
               <Stack gap={4}>
-                <Stack gap={1}>
-                  <Heading level={2} size="medium">
-                    {info.clientName}
-                  </Heading>
-                  <Text tone="muted">
-                    This client wants to access your Harbor and will return to {info.redirectHost}.
-                  </Text>
-                </Stack>
+                <Text tone="muted">This client wants to access your Harbor instance.</Text>
                 <Item.Group variant="boxed" title="Requested permissions">
                   {info.scopes.map((scope) => {
                     const details = scopeDetails(scope)

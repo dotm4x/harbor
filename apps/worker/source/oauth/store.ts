@@ -13,6 +13,7 @@ interface ClientRow {
   client_name: string
   client_secret_hash: string | null
   created_at: string
+  logo_uri: string | null
   redirect_uris: string
   token_endpoint_auth_method: string
 }
@@ -74,6 +75,7 @@ function toClient(row: ClientRow): OAuthClientRecord {
     clientName: row.client_name,
     clientSecretHash: row.client_secret_hash,
     createdAt: row.created_at,
+    logoUri: row.logo_uri,
     redirectUris,
     tokenEndpointAuthMethod: row.token_endpoint_auth_method,
   }
@@ -134,13 +136,15 @@ export class OAuthStore {
   public createClient(client: OAuthClientRecord): void {
     this._sql.exec(
       `INSERT INTO oauth_clients (
-        client_id, client_name, redirect_uris, token_endpoint_auth_method, client_secret_hash, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?)`,
+        client_id, client_name, redirect_uris, token_endpoint_auth_method, client_secret_hash,
+        logo_uri, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
       client.clientId,
       client.clientName,
       JSON.stringify(client.redirectUris),
       client.tokenEndpointAuthMethod,
       client.clientSecretHash,
+      client.logoUri,
       client.createdAt,
     )
   }
