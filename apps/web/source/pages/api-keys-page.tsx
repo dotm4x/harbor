@@ -234,14 +234,6 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
                 ))}
               </Stack>
             </ScrollArea>
-            {scopes.includes('delete') ? (
-              <Callout variant="warning" role="alert">
-                <Callout.Content>
-                  <Callout.Title>Permanent deletion</Callout.Title>
-                  Messages deleted with this key bypass Trash and cannot be recovered.
-                </Callout.Content>
-              </Callout>
-            ) : null}
           </Stack>
           {error === null ? null : (
             <Callout variant="danger" role="alert">
