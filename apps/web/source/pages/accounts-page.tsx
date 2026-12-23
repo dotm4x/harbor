@@ -9,6 +9,7 @@ import {
   Stack,
   Text,
   toast,
+  Tooltip,
 } from '@dotm4x/ui'
 import { Mail, Plus } from '@dotm4x/ui/icons'
 import type { AccountView } from '@harbor/core'
@@ -151,15 +152,17 @@ export function AccountsPage(): ReactElement {
           <Heading level={2}>Mailboxes</Heading>
           <Text tone="muted">Connect the email accounts Harbor reads from and sends through.</Text>
         </Stack>
-        <Button
-          size="icon"
-          aria-label="Add mailbox"
-          onClick={() => {
-            openCreate()
-          }}
-        >
-          <Plus aria-hidden="true" />
-        </Button>
+        <Tooltip content="Add mailbox">
+          <Button
+            size="icon"
+            aria-label="Add mailbox"
+            onClick={() => {
+              openCreate()
+            }}
+          >
+            <Plus aria-hidden="true" />
+          </Button>
+        </Tooltip>
       </Inline>
 
       {content}

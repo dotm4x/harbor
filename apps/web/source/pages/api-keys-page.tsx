@@ -16,8 +16,9 @@ import {
   Table,
   Text,
   toast,
+  Tooltip,
 } from '@dotm4x/ui'
-import { KeyRound } from '@dotm4x/ui/icons'
+import { KeyRound, Plus } from '@dotm4x/ui/icons'
 import type { CreatedToken, McpToken, TokenScope } from '@harbor/core'
 import { type ReactElement, useEffect, useState } from 'react'
 
@@ -319,15 +320,6 @@ export function ApiKeysPage(): ReactElement {
             Create an API key so an MCP client can read or send mail through Harbor.
           </Empty.Description>
         </Empty.Header>
-        <Empty.Content>
-          <Button
-            onClick={() => {
-              setCreateOpen(true)
-            }}
-          >
-            Create API key
-          </Button>
-        </Empty.Content>
       </Empty>
     )
   } else {
@@ -388,13 +380,17 @@ export function ApiKeysPage(): ReactElement {
         <Heading level={3} size="small">
           API keys
         </Heading>
-        <Button
-          onClick={() => {
-            setCreateOpen(true)
-          }}
-        >
-          Create API key
-        </Button>
+        <Tooltip content="Create API key">
+          <Button
+            size="icon"
+            aria-label="Create API key"
+            onClick={() => {
+              setCreateOpen(true)
+            }}
+          >
+            <Plus aria-hidden="true" />
+          </Button>
+        </Tooltip>
       </Inline>
 
       {error === null ? null : (
