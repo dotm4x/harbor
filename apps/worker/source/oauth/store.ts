@@ -208,12 +208,16 @@ export class OAuthStore {
   public setAuthorizationDecision(
     id: string,
     decision: 'approved' | 'denied',
+    scopes: TokenScope[],
     codeHash: string | null,
     codeExpiresAt: string | null,
   ): void {
     this._sql.exec(
-      'UPDATE oauth_authorizations SET decision = ?, code_hash = ?, code_expires_at = ? WHERE id = ?',
+      `UPDATE oauth_authorizations
+       SET decision = ?, scopes = ?, code_hash = ?, code_expires_at = ?
+       WHERE id = ?`,
       decision,
+      JSON.stringify(scopes),
       codeHash,
       codeExpiresAt,
       id,

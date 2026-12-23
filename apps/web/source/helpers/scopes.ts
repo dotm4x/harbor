@@ -1,7 +1,5 @@
 import type { TokenScope } from '@harbor/core'
 
-import { scopeLabel } from './format'
-
 export interface ScopeOption {
   description: string
   label: string
@@ -20,7 +18,7 @@ export const scopeGroups: ScopeGroup[] = [
       {
         value: 'read',
         label: 'Read mail',
-        description: 'List accounts and folders, search, count, and read messages.',
+        description: 'List mailboxes and folders, search, count, and read messages.',
       },
       {
         value: 'send',
@@ -55,15 +53,3 @@ export const scopeGroups: ScopeGroup[] = [
     ],
   },
 ]
-
-export function scopeDetails(scope: TokenScope): ScopeOption {
-  for (const group of scopeGroups) {
-    for (const option of group.options) {
-      if (option.value === scope) {
-        return option
-      }
-    }
-  }
-
-  return { description: '', label: scopeLabel(scope), value: scope }
-}

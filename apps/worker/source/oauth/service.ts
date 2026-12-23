@@ -242,21 +242,38 @@ export class OAuthService {
   public decideAuthorization(
     id: string,
     decision: 'approved' | 'denied',
+    approvedScopes: TokenScope[] | null,
     now: Date,
   ): Promise<string> {
     const request = this._requirePending(id, now)
 
     if (decision === 'denied') {
-      this._store.setAuthorizationDecision(id, 'denied', null, null)
+      this._store.setAuthorizationDecision(id, 'denied', request.scopes, null, null)
       return Promise.resolve(
         buildRedirectUrl(request.redirectUri, request.state, { error: 'access_denied' }),
       )
     }
 
+    if (approvedScopes?.some((scope) => !request.scopes.includes(scope))) {
+      throw new OAuthRequestError(
+        'invalid_scope',
+        'Approved scopes must match the requested scopes.',
+      )
+    }
+
+    const scopes =
+      approvedScopes === null
+        ? request.scopes
+        : request.scopes.filter((scope) => approvedScopes.includes(scope))
+
+    if (scopes.length === 0) {
+      throw new OAuthRequestError('invalid_scope', 'Approve at least one of the requested scopes.')
+    }
+
     const code = randomId('harbor_code')
     const codeExpiresAt = new Date(now.getTime() + codeTtlMs).toISOString()
     return hashToken(code).then((codeHash) => {
-      this._store.setAuthorizationDecision(id, 'approved', codeHash, codeExpiresAt)
+      this._store.setAuthorizationDecision(id, 'approved', scopes, codeHash, codeExpiresAt)
       return buildRedirectUrl(request.redirectUri, request.state, { code })
     })
   }

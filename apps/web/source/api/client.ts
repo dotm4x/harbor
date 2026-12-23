@@ -205,9 +205,10 @@ export function getOAuthConsent(id: string): Promise<OAuthConsentInfo> {
 export function decideOAuthConsent(
   id: string,
   decision: 'approve' | 'deny',
+  scopes?: TokenScope[],
 ): Promise<{ redirectUrl: string }> {
   return request<{ redirectUrl: string }>(`/api/oauth/consent/${encodeURIComponent(id)}`, {
-    body: JSON.stringify({ decision }),
+    body: JSON.stringify({ decision, ...(scopes === undefined ? {} : { scopes }) }),
     method: 'POST',
   })
 }

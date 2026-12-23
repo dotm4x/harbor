@@ -19,6 +19,7 @@ const corsHeaders = {
 
 const consentInputSchema = z.object({
   decision: z.enum(['approve', 'deny']),
+  scopes: z.array(z.enum(TOKEN_SCOPES)).optional(),
 })
 
 function errorBody(error: OAuthRequestError): { error: string; error_description: string } {
@@ -251,6 +252,7 @@ export function registerOAuthRoutes(app: Hono, runtime: OAuthRuntime): void {
       const redirectUrl = await services.oauth.decideAuthorization(
         c.req.param('id'),
         input.decision === 'approve' ? 'approved' : 'denied',
+        input.decision === 'approve' ? (input.scopes ?? null) : null,
         new Date(),
       )
       return c.json({ redirectUrl })

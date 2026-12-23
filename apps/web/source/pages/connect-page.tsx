@@ -4,7 +4,6 @@ import {
   Button,
   Callout,
   Card,
-  Checkbox,
   CopyButton,
   Dialog,
   Empty,
@@ -12,7 +11,6 @@ import {
   Inline,
   Input,
   InputGroup,
-  ScrollArea,
   Spinner,
   Stack,
   Table,
@@ -33,8 +31,8 @@ import {
   revokeToken,
 } from '../api/client'
 import type { OAuthSession } from '../api/client'
+import { PermissionsPicker } from '../components/permissions-picker'
 import { formatDate, scopeLabel } from '../helpers/format'
-import { scopeGroups } from '../helpers/scopes'
 
 interface CreatedTokenDialogProps {
   created: CreatedToken | null
@@ -96,16 +94,6 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
     }
   }, [open])
 
-  function toggleScope(scope: TokenScope, checked: boolean): void {
-    setScopes((current) => {
-      if (checked) {
-        return current.includes(scope) ? current : [...current, scope]
-      }
-
-      return current.filter((item) => item !== scope)
-    })
-  }
-
   async function handleCreate(): Promise<void> {
     if (name.trim().length === 0) {
       setError('Enter an API key name.')
@@ -157,39 +145,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
             placeholder="Claude Code"
             autoFocus
           />
-          <Stack gap={2}>
-            <Inline gap={2} justify="between">
-              <Text weight="medium">Permissions</Text>
-              <Text size="small" tone="muted">
-                {scopes.length === 1 ? '1 selected' : `${String(scopes.length)} selected`}
-              </Text>
-            </Inline>
-            <ScrollArea
-              aria-label="Permissions"
-              scrollbar="auto"
-              edgeEffect="fade"
-              style={{ maxHeight: '18rem' }}
-            >
-              <Stack gap={4}>
-                {scopeGroups.map((group) => (
-                  <Stack key={group.title} gap={3}>
-                    <Heading level={4}>{group.title}</Heading>
-                    {group.options.map((option) => (
-                      <Checkbox
-                        key={option.value}
-                        label={option.label}
-                        description={option.description}
-                        checked={scopes.includes(option.value)}
-                        onChange={(event) => {
-                          toggleScope(option.value, event.target.checked)
-                        }}
-                      />
-                    ))}
-                  </Stack>
-                ))}
-              </Stack>
-            </ScrollArea>
-          </Stack>
+          <PermissionsPicker scopes={scopes} onChange={setScopes} scrollable />
           {error === null ? null : (
             <Callout variant="danger" role="alert">
               <Callout.Content>

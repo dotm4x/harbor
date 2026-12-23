@@ -6,23 +6,24 @@ import {
   Center,
   Heading,
   Inline,
-  Item,
   PasswordInput,
   Spinner,
   Stack,
   Text,
 } from '@dotm4x/ui'
+import type { TokenScope } from '@harbor/core'
 import { type ReactElement, useEffect, useState } from 'react'
 
 import { decideOAuthConsent, errorMessage, getOAuthConsent, getSession, login } from '../api/client'
 import type { OAuthConsentInfo } from '../api/client'
+import { PermissionsPicker } from '../components/permissions-picker'
 import { clientIcon } from '../helpers/client-icon'
-import { scopeDetails } from '../helpers/scopes'
 
 export function ConsentPage(): ReactElement {
   const [id] = useState(() => new URLSearchParams(window.location.search).get('id'))
   const [info, setInfo] = useState<OAuthConsentInfo | null>(null)
   const [authenticated, setAuthenticated] = useState(false)
+  const [selectedScopes, setSelectedScopes] = useState<TokenScope[]>([])
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -41,6 +42,7 @@ export function ConsentPage(): ReactElement {
       .then(([consent, session]) => {
         if (active) {
           setInfo(consent)
+          setSelectedScopes(consent.scopes)
           setAuthenticated(session.authenticated)
           setError(null)
           setLoading(false)
@@ -78,11 +80,20 @@ export function ConsentPage(): ReactElement {
       return
     }
 
+    if (decision === 'approve' && selectedScopes.length === 0) {
+      setError('Select at least one permission.')
+      return
+    }
+
     setBusy(true)
     setError(null)
 
     try {
-      const response = await decideOAuthConsent(id, decision)
+      const response = await decideOAuthConsent(
+        id,
+        decision,
+        decision === 'approve' ? selectedScopes : undefined,
+      )
       window.location.assign(response.redirectUrl)
     } catch (caught) {
       setError(errorMessage(caught))
@@ -161,20 +172,12 @@ export function ConsentPage(): ReactElement {
             {!loading && info !== null && authenticated ? (
               <Stack gap={4}>
                 <Text tone="muted">This client wants to access your Harbor instance.</Text>
-                <Item.Group variant="boxed" title="Requested permissions">
-                  {info.scopes.map((scope) => {
-                    const details = scopeDetails(scope)
-
-                    return (
-                      <Item key={scope}>
-                        <Item.Content>
-                          <Item.Title>{details.label}</Item.Title>
-                          <Item.Description>{details.description}</Item.Description>
-                        </Item.Content>
-                      </Item>
-                    )
-                  })}
-                </Item.Group>
+                <PermissionsPicker
+                  title="Permissions"
+                  allowedScopes={info.scopes}
+                  scopes={selectedScopes}
+                  onChange={setSelectedScopes}
+                />
                 <Inline gap={2} justify="end">
                   <Button
                     variant="outline"
