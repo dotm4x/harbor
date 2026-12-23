@@ -117,30 +117,6 @@ export function AccountsPage(): ReactElement {
             ))}
           </Item.Group>
         )}
-
-        <Item.Group variant="boxed" title="Connect an account">
-          <Item
-            render={
-              <button
-                type="button"
-                onClick={() => {
-                  openCreate()
-                }}
-              />
-            }
-          >
-            <Item.Media>
-              <Mail aria-hidden="true" />
-            </Item.Media>
-            <Item.Content>
-              <Item.Title>Email server</Item.Title>
-              <Item.Description>IMAP and SMTP</Item.Description>
-            </Item.Content>
-            <Item.Actions>
-              <Item.Indicator />
-            </Item.Actions>
-          </Item>
-        </Item.Group>
       </Stack>
     )
   }
