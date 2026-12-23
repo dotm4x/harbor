@@ -13,6 +13,7 @@ import {
   Spinner,
   Stack,
   Switch,
+  Table,
   Text,
   toast,
 } from '@dotm4x/ui'
@@ -204,7 +205,7 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
   )
 }
 
-function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToken }) {
+function TokenRow({ onRevoked, token }: { onRevoked: () => void; token: McpToken }): ReactElement {
   async function handleRevoke(): Promise<void> {
     try {
       await revokeToken(token.id)
@@ -216,60 +217,53 @@ function TokenCard({ onRevoked, token }: { onRevoked: () => void; token: McpToke
   }
 
   return (
-    <Card>
-      <Stack gap={4}>
-        <Card.Header>
-          <Inline gap={2} justify="between">
-            <Stack gap={1}>
-              <Card.Title>{token.name}</Card.Title>
-              <Text mono size="small" tone="muted">
-                {token.prefix}…
-              </Text>
-            </Stack>
-            <Inline gap={1}>
-              {token.scopes.map((scope) => (
-                <Badge key={scope} variant="secondary">
-                  {scopeLabel(scope)}
-                </Badge>
-              ))}
-            </Inline>
-          </Inline>
-        </Card.Header>
-        <Card.Content>
-          <Text size="small" tone="muted">
-            Created {formatDate(token.createdAt)} · Last used {formatDate(token.lastUsedAt)}
-          </Text>
-        </Card.Content>
-        <Card.Footer>
-          <AlertDialog>
-            <AlertDialog.Trigger>
-              <Button variant="danger" size="small">
-                Revoke
-              </Button>
-            </AlertDialog.Trigger>
-            <AlertDialog.Content>
-              <AlertDialog.Header>
-                <AlertDialog.Title>Revoke {token.name}?</AlertDialog.Title>
-                <AlertDialog.Description>
-                  Any client using this API key loses access to Harbor immediately.
-                </AlertDialog.Description>
-              </AlertDialog.Header>
-              <AlertDialog.Footer>
-                <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-                <AlertDialog.Action
-                  variant="danger"
-                  onClick={() => {
-                    handleRevoke().catch(() => undefined)
-                  }}
-                >
-                  Revoke API key
-                </AlertDialog.Action>
-              </AlertDialog.Footer>
-            </AlertDialog.Content>
-          </AlertDialog>
-        </Card.Footer>
-      </Stack>
-    </Card>
+    <Table.Row>
+      <Table.Cell>{token.name}</Table.Cell>
+      <Table.Cell>
+        <Text mono size="small" tone="muted">
+          {token.prefix}…
+        </Text>
+      </Table.Cell>
+      <Table.Cell>
+        <Inline gap={1}>
+          {token.scopes.map((scope) => (
+            <Badge key={scope} variant="secondary">
+              {scopeLabel(scope)}
+            </Badge>
+          ))}
+        </Inline>
+      </Table.Cell>
+      <Table.Cell>{formatDate(token.createdAt)}</Table.Cell>
+      <Table.Cell>{formatDate(token.lastUsedAt)}</Table.Cell>
+      <Table.Cell align="end">
+        <AlertDialog>
+          <AlertDialog.Trigger>
+            <Button variant="danger" size="small">
+              Revoke
+            </Button>
+          </AlertDialog.Trigger>
+          <AlertDialog.Content>
+            <AlertDialog.Header>
+              <AlertDialog.Title>Revoke {token.name}?</AlertDialog.Title>
+              <AlertDialog.Description>
+                Any client using this API key loses access to Harbor immediately.
+              </AlertDialog.Description>
+            </AlertDialog.Header>
+            <AlertDialog.Footer>
+              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Action
+                variant="danger"
+                onClick={() => {
+                  handleRevoke().catch(() => undefined)
+                }}
+              >
+                Revoke API key
+              </AlertDialog.Action>
+            </AlertDialog.Footer>
+          </AlertDialog.Content>
+        </AlertDialog>
+      </Table.Cell>
+    </Table.Row>
   )
 }
 
@@ -338,11 +332,23 @@ export function ApiKeysPage(): ReactElement {
     )
   } else {
     content = (
-      <Stack gap={4}>
-        {tokens.map((token) => (
-          <TokenCard key={token.id} token={token} onRevoked={refresh} />
-        ))}
-      </Stack>
+      <Table aria-label="API keys">
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>Name</Table.Head>
+            <Table.Head>Key</Table.Head>
+            <Table.Head>Scopes</Table.Head>
+            <Table.Head>Created</Table.Head>
+            <Table.Head>Last used</Table.Head>
+            <Table.Head align="end">Action</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {tokens.map((token) => (
+            <TokenRow key={token.id} token={token} onRevoked={refresh} />
+          ))}
+        </Table.Body>
+      </Table>
     )
   }
 
@@ -371,7 +377,7 @@ export function ApiKeysPage(): ReactElement {
                 <CopyButton value={mcpUrl} label="Copy URL" variant="outline" />
               </Inline>
               <Text size="small" mono tone="muted">
-                Authorization: Bearer &lt;token&gt;
+                Authorization: Bearer &lt;API key&gt;
               </Text>
             </Stack>
           </Card.Content>
