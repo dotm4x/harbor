@@ -4,6 +4,7 @@ import {
   Button,
   Callout,
   Card,
+  Checkbox,
   CopyButton,
   Dialog,
   Empty,
@@ -11,9 +12,9 @@ import {
   Inline,
   Input,
   InputGroup,
+  ScrollArea,
   Spinner,
   Stack,
-  Switch,
   Table,
   Text,
   toast,
@@ -66,6 +67,40 @@ function CreatedTokenDialog({ created, onClose }: CreatedTokenDialogProps) {
   )
 }
 
+interface ScopeOption {
+  description: string
+  label: string
+  value: TokenScope
+}
+
+interface ScopeGroup {
+  options: ScopeOption[]
+  title: string
+}
+
+const scopeGroups: ScopeGroup[] = [
+  {
+    title: 'Mail',
+    options: [
+      {
+        value: 'read',
+        label: 'Read mail',
+        description: 'List accounts and folders, search, count, and read messages.',
+      },
+      {
+        value: 'send',
+        label: 'Send mail',
+        description: 'Send new messages and replies from a mailbox.',
+      },
+      {
+        value: 'delete',
+        label: 'Delete mail',
+        description: 'Permanently delete messages from a folder.',
+      },
+    ],
+  },
+]
+
 interface CreateTokenDialogProps {
   onClose: () => void
   onCreated: (created: CreatedToken) => void
@@ -74,37 +109,29 @@ interface CreateTokenDialogProps {
 
 function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps) {
   const [name, setName] = useState('')
-  const [read, setRead] = useState(true)
-  const [send, setSend] = useState(false)
-  const [deleteScope, setDeleteScope] = useState(false)
+  const [scopes, setScopes] = useState<TokenScope[]>(['read'])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (open) {
       setName('')
-      setRead(true)
-      setSend(false)
-      setDeleteScope(false)
+      setScopes(['read'])
       setError(null)
     }
   }, [open])
 
+  function toggleScope(scope: TokenScope, checked: boolean): void {
+    setScopes((current) => {
+      if (checked) {
+        return current.includes(scope) ? current : [...current, scope]
+      }
+
+      return current.filter((item) => item !== scope)
+    })
+  }
+
   async function handleCreate(): Promise<void> {
-    const scopes: TokenScope[] = []
-
-    if (read) {
-      scopes.push('read')
-    }
-
-    if (send) {
-      scopes.push('send')
-    }
-
-    if (deleteScope) {
-      scopes.push('delete')
-    }
-
     if (name.trim().length === 0) {
       setError('Enter an API key name.')
       return
@@ -141,7 +168,8 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
         <Dialog.Header>
           <Dialog.Title>Create API key</Dialog.Title>
           <Dialog.Description>
-            Choose what a client holding this key may do. Scopes can be revoked at any time.
+            Choose what a client holding this key may do. Select only the permissions it needs; they
+            can be revoked at any time.
           </Dialog.Description>
         </Dialog.Header>
         <Stack gap={4}>
@@ -154,31 +182,38 @@ function CreateTokenDialog({ onClose, onCreated, open }: CreateTokenDialogProps)
             placeholder="Claude Code"
             autoFocus
           />
-          <Stack gap={3}>
-            <Switch
-              label="Read mail"
-              description="List accounts and folders, search, and read messages."
-              checked={read}
-              onChange={(event) => {
-                setRead(event.target.checked)
-              }}
-            />
-            <Switch
-              label="Send mail"
-              description="Send new messages and replies from a mailbox."
-              checked={send}
-              onChange={(event) => {
-                setSend(event.target.checked)
-              }}
-            />
-            <Switch
-              label="Delete mail"
-              description="Permanently delete messages from a folder."
-              checked={deleteScope}
-              onChange={(event) => {
-                setDeleteScope(event.target.checked)
-              }}
-            />
+          <Stack gap={2}>
+            <Inline gap={2} justify="between">
+              <Text weight="medium">Permissions</Text>
+              <Text size="small" tone="muted">
+                {scopes.length === 1 ? '1 selected' : `${String(scopes.length)} selected`}
+              </Text>
+            </Inline>
+            <ScrollArea
+              aria-label="Permissions"
+              scrollbar="auto"
+              edgeEffect="fade"
+              style={{ maxHeight: '15rem' }}
+            >
+              <Stack gap={4}>
+                {scopeGroups.map((group) => (
+                  <Stack key={group.title} gap={3}>
+                    <Heading level={4}>{group.title}</Heading>
+                    {group.options.map((option) => (
+                      <Checkbox
+                        key={option.value}
+                        label={option.label}
+                        description={option.description}
+                        checked={scopes.includes(option.value)}
+                        onChange={(event) => {
+                          toggleScope(option.value, event.target.checked)
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                ))}
+              </Stack>
+            </ScrollArea>
           </Stack>
           {error === null ? null : (
             <Callout variant="danger" role="alert">
